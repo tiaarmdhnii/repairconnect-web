@@ -10,7 +10,7 @@ const RC_REQ_KEY = "rc_passport_requests";
 const RC_ACCT_KEY = "rc_account";
 const RC_MERCHANT_KEY = "rc_merchant_session";
 const RC_PASSPORT_HISTORY_KEY = "rc_passport_history";
-const RC_DEMO_PIN = "1234";
+const RC_DEMO_PIN = "123456";
 
 const rcEl = (id) => document.getElementById(id);
 const rcVal = (id) => rcEl(id)?.value || "";
@@ -205,7 +205,7 @@ window.displayShopsHTML = function (list) {
         const specialization = `<span class="block text-[10px] font-semibold text-blue-700 mt-1">${escapeHtml(s.specialization || s.spec || "Servis HP & Laptop")}</span>`;
 
         const wa = s.phone
-          ? `<button onclick="sendWhatsApp(window.__shopList[${i}].name, window.__shopList[${i}].phone)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition shadow-sm"><i class="fa-brands fa-whatsapp"></i> Hubungi via WhatsApp</button>`
+          ? `<button onclick="sendWhatsApp('${escapeHtml(s.name)}', '${escapeHtml(s.phone)}', '${escapeHtml(s.id || "")}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition shadow-sm"><i class="fa-brands fa-whatsapp"></i> Hubungi via WhatsApp</button>`
           : `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2 text-center"><p class="text-[10px] text-slate-500"><i class="fa-solid fa-circle-info text-blue-500 mr-1"></i> Nomor WA belum tercantum di peta publik.</p></div>`;
 
         return `<div class="bg-white border ${s.isVerified ? "border-emerald-300 ring-1 ring-emerald-100" : "border-slate-200"} shadow-sm hover:shadow-md transition p-5 rounded-2xl flex flex-col justify-between gap-3">
@@ -989,15 +989,63 @@ function rcShowMerchantRegistrationToast(message, success) {
   }, 1100);
 }
 
-window.handleMerchantRegister = function (event) {
+window.handleMerchantRegister = async function (event) {
   event?.preventDefault();
   const field = (id) => rcVal(id).trim();
-  const mapsUrl = field("regShopMaps");
+  const rawMapsInput = field("regShopMaps");
+  const mapsUrl = rawMapsInput.match(/https?:\/\/\S+/i)?.[0] || rawMapsInput;
   const coords =
     mapsUrl.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/) ||
-    mapsUrl.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
-  const lat = field("regShopLat") || coords?.[1] || "";
-  const lng = field("regShopLng") || coords?.[2] || "";
+    mapsUrl.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) ||
+    mapsUrl.match(
+      /[?&](?:q|query|destination|ll)=(-?\d+(?:\.\d+)?)[,%2C]+(-?\d+(?:\.\d+)?)/i,
+    );
+  const rawLat = (field("regShopLat") || coords?.[1] || "").replace(",", ".");
+  const rawLng = (field("regShopLng") || coords?.[2] || "").replace(",", ".");
+  let lat = rawLat && Number.isFinite(Number(rawLat)) ? Number(rawLat) : null;
+  let lng = rawLng && Number.isFinite(Number(rawLng)) ? Number(rawLng) : null;
+
+  if (
+    (lat === null || lng === null) &&
+    /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(mapsUrl) &&
+    window.RCBackend?.sb
+  ) {
+    try {
+      const { data } = await window.RCBackend.sb.functions.invoke(
+        "resolve-maps-url",
+        { body: { url: mapsUrl } },
+      );
+      if (data?.lat && data?.lng) {
+        lat = Number(data.lat);
+        lng = Number(data.lng);
+      }
+    } catch (err) {
+      console.warn("Gagal mengekstrak koordinat link pendek Maps:", err);
+    }
+  }
+  if (lat === null || lng === null) {
+    const addrQuery = [
+      field("regShopAddress"),
+      field("regShopCity"),
+      "Indonesia",
+    ]
+      .filter(Boolean)
+      .join(", ");
+    if (addrQuery) {
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(addrQuery)}`,
+        );
+        const geo = await res.json();
+        if (Array.isArray(geo) && geo.length > 0) {
+          lat = Number(Number(geo[0].lat).toFixed(6));
+          lng = Number(Number(geo[0].lon).toFixed(6));
+        }
+      } catch (err) {
+        console.warn("Geocoding alamat gagal:", err);
+      }
+    }
+  }
   const specialization = field("regShopSpec");
   const spec =
     /laptop/i.test(specialization) && /smartphone|hp/i.test(specialization)
@@ -1014,6 +1062,8 @@ window.handleMerchantRegister = function (event) {
     lat,
     lng,
     phone: field("regShopPhone").replace(/\D/g, "").replace(/^0/, "62"),
+    email: field("regMerchantEmail").toLowerCase(),
+    loginPin: field("regMerchantPin") || RC_DEMO_PIN || "123456",
     specialization,
     type: spec,
     spec: specialization,
@@ -1025,11 +1075,16 @@ window.handleMerchantRegister = function (event) {
 
   let saved = true;
   try {
+    if (window.RCBackend?.registerMerchant) {
+      await window.RCBackend.registerMerchant(shop);
+    }
     RCMerchantStore.upsert(shop);
   } catch (error) {
     saved = false;
+    console.error("Gagal menyimpan mitra ke Supabase:", error);
     alert(
-      "Penyimpanan formulir di website gagal. Anda tetap dapat menghubungi Admin untuk konfirmasi.",
+      error?.message ||
+        "Penyimpanan formulir di website gagal. Anda tetap dapat menghubungi Admin untuk konfirmasi.",
     );
   }
 
@@ -2275,4 +2330,201 @@ window.addEventListener("storage", (event) => {
       window.fetchNearbyRepairShops(lat, lng);
     }
   });
+})();
+
+// =====================================================================
+// SINKRONISASI KLIK WA & QR PASSPORT PELANGGAN KE SUPABASE
+// =====================================================================
+(function () {
+  const _origSendWhatsApp = window.sendWhatsApp;
+  if (typeof _origSendWhatsApp === "function") {
+    window.sendWhatsApp = function (
+      shopName,
+      phone,
+      explicitMerchantId,
+      ...rest
+    ) {
+      try {
+        const cleanName = String(shopName || "")
+          .replace(/\s*\(Mitra Terverifikasi.*?\)/i, "")
+          .trim();
+        const matchedShop = explicitMerchantId
+          ? (window.__shopList || []).find(
+              (s) => String(s.id) === String(explicitMerchantId),
+            ) || {
+              id: explicitMerchantId,
+              isVerified: true,
+            }
+          : (window.__shopList || []).find(
+              (s) =>
+                s.isVerified &&
+                s.id &&
+                String(s.name || "")
+                  .replace(/\s*\(Mitra Terverifikasi.*?\)/i, "")
+                  .trim()
+                  .toLowerCase() === cleanName.toLowerCase(),
+            );
+
+        // Hanya catat ke Supabase jika toko benar-benar Mitra Terverifikasi dengan UUID valid
+        const isUuid =
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+            String(matchedShop?.id || ""),
+          );
+
+        if (
+          matchedShop?.isVerified &&
+          isUuid &&
+          window.RCBackend?.recordWhatsAppClick
+        ) {
+          const deviceInfo = [
+            rcVal("deviceBrand") === "Merk Lainnya"
+              ? rcVal("deviceBrandManual")
+              : rcVal("deviceBrand"),
+            rcVal("deviceSeries"),
+            rcVal("deviceModel"),
+          ]
+            .filter(Boolean)
+            .join(" ");
+
+          const damageEstimate =
+            (typeof currentDiagnosis !== "undefined" &&
+              (currentDiagnosis?.title ||
+                currentDiagnosis?.issue ||
+                currentDiagnosis?.estimatedCost)) ||
+            rcVal("issueInput").trim().slice(0, 120) ||
+            "Konsultasi servis via website";
+
+          window.RCBackend.recordWhatsAppClick({
+            merchantId: matchedShop.id,
+            customerName:
+              (typeof userData !== "undefined" &&
+                !userData?.guest &&
+                userData?.name) ||
+              "Calon Pelanggan Web",
+            customerPhone:
+              (typeof userData !== "undefined" &&
+                !userData?.guest &&
+                userData?.phone) ||
+              "",
+            deviceInfo: deviceInfo || rcVal("deviceType") || "Perangkat",
+            damageEstimate: String(damageEstimate),
+          }).catch((err) =>
+            console.warn("Gagal mencatat klik WA ke dashboard mitra:", err),
+          );
+        }
+      } catch (err) {
+        console.warn("Tracking klik WA dilewati:", err);
+      }
+
+      return _origSendWhatsApp.call(this, shopName, phone, ...rest);
+    };
+  }
+
+  // Sinkronisasi Sertifikat Garansi dari Supabase ke Dashboard Pelanggan
+  let cloudWarrantyRows = [];
+  let isSyncingCloudWarranties = false;
+
+  const _origRcPassportRecords = rcPassportRecords;
+  rcPassportRecords = function () {
+    const localRows = _origRcPassportRecords();
+    const seen = new Set(localRows.map((r) => r.code || r.id));
+    const merged = [...localRows];
+    for (const row of cloudWarrantyRows) {
+      if (!seen.has(row.code)) {
+        seen.add(row.code);
+        merged.push(row);
+      }
+    }
+    return merged.sort(
+      (a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0),
+    );
+  };
+
+  async function syncCustomerWarrantiesFromCloud() {
+    if (
+      isSyncingCloudWarranties ||
+      !window.RCBackend?.getCustomerWarrantyPasses ||
+      typeof userData === "undefined" ||
+      !userData ||
+      userData.guest
+    ) {
+      return;
+    }
+    isSyncingCloudWarranties = true;
+    try {
+      const rows = await window.RCBackend.getCustomerWarrantyPasses({
+        phone: userData.phone,
+        name: userData.name,
+      });
+      cloudWarrantyRows = (Array.isArray(rows) ? rows : []).map((w) => {
+        const createdAt = w.created_at
+          ? new Date(w.created_at).getTime()
+          : Date.now();
+        const warrantyDays = (Number(w.warranty_months) || 1) * 30;
+        return {
+          id: w.qr_code_id,
+          code: w.qr_code_id,
+          ownerName: w.customer_name || userData.name,
+          ownerPhone: w.customer_phone || rcPhoneKey(userData.phone),
+          deviceName: w.device_model || "Perangkat",
+          shopName: w.merchants?.name || "Mitra Terverifikasi RepairConnect",
+          shopKey: w.merchants?.name || "Mitra Terverifikasi RepairConnect",
+          detail: w.repair_detail || "Servis Perangkat",
+          warrantyDays,
+          createdAt,
+          verifiedAt: createdAt,
+          expiresAt: createdAt + warrantyDays * 86400000,
+          status: "verified",
+          source: "supabase-merchant-qr",
+        };
+      });
+      if (
+        cloudWarrantyRows.length > 0 &&
+        typeof _origRenderSavedPassport === "function"
+      ) {
+        _origRenderSavedPassport();
+      }
+    } catch (err) {
+      console.warn("Gagal sinkron garansi QR dari Supabase:", err);
+    } finally {
+      isSyncingCloudWarranties = false;
+    }
+  }
+
+  const _origRenderSavedPassport = window.renderSavedPassport;
+  if (typeof _origRenderSavedPassport === "function") {
+    window.renderSavedPassport = function () {
+      _origRenderSavedPassport();
+      syncCustomerWarrantiesFromCloud();
+    };
+  }
+
+  // Dukungan verifikasi QR publik dari Supabase saat link QR dibuka di HP lain
+  const _origOpenPassportCertificate = window.openPassportCertificate;
+  if (typeof _origOpenPassportCertificate === "function") {
+    window.openPassportCertificate = async function (params) {
+      const query = params || new URLSearchParams(window.location.search);
+      const code = query.get("pass") || query.get("qr");
+      if (code && window.RCBackend?.getWarrantyPassByCode) {
+        const cloudPass = await window.RCBackend.getWarrantyPassByCode(code);
+        if (cloudPass) {
+          const createdAt = cloudPass.created_at
+            ? new Date(cloudPass.created_at).getTime()
+            : Date.now();
+          const warrantyDays = (Number(cloudPass.warranty_months) || 1) * 30;
+          const enriched = new URLSearchParams({
+            pass: cloudPass.qr_code_id,
+            device: cloudPass.device_model || "-",
+            shop:
+              cloudPass.merchants?.name || "Mitra Terverifikasi RepairConnect",
+            service: cloudPass.repair_detail || "-",
+            days: String(warrantyDays),
+            expires: String(createdAt + warrantyDays * 86400000),
+          });
+          return _origOpenPassportCertificate(enriched);
+        }
+      }
+      return _origOpenPassportCertificate(params);
+    };
+  }
 })();
