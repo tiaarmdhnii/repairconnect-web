@@ -217,8 +217,11 @@
           shop.source === "supabase"
             ? '<span class="ml-1.5 inline-block rounded bg-blue-50 px-1.5 py-0.5 text-[9px] font-bold text-blue-700">Cloud</span>'
             : "";
+        const contactText = [shop.email, shop.phone]
+          .filter(Boolean)
+          .join(" · ");
         return `<tr>
-        <td class="px-3 py-3 align-top"><p class="font-bold text-slate-800">${escapeHtml(shop.name)}${cloudBadge}</p><p class="text-[10px] text-slate-500 mt-1">${escapeHtml(shop.phone || "Nomor WA belum diisi")}</p></td>
+        <td class="px-3 py-3 align-top"><p class="font-bold text-slate-800">${escapeHtml(shop.name)}${cloudBadge}</p><p class="text-[10px] text-slate-500 mt-1">${escapeHtml(contactText || "Email & WA belum diisi")}</p></td>
         <td class="px-3 py-3 align-top text-slate-600">${escapeHtml(area || "-")}</td>
         <td class="px-3 py-3 align-top text-slate-600">${escapeHtml(shop.specialization || shop.spec || "-")}</td>
         <td class="px-3 py-3 align-top"><span class="inline-flex whitespace-nowrap border rounded-full px-2 py-1 text-[10px] font-bold ${statusClass}">${verified ? "Verified" : "Pending"}</span></td>
@@ -343,11 +346,23 @@
     $("merchantLng").value = shop.lng ?? "";
     $("merchantPhone").value = shop.phone || "";
     const specialization = shop.specialization || shop.spec || "";
-    $("merchantSpecialization").value = [
-      ...$("merchantSpecialization").options,
-    ].some((option) => option.value === specialization)
-      ? specialization
-      : "";
+    const specSelect = $("merchantSpecialization");
+    if (
+      [...specSelect.options].some((option) => option.value === specialization)
+    ) {
+      specSelect.value = specialization;
+    } else if (
+      /keduanya|both/i.test(specialization) ||
+      (/laptop/i.test(specialization) && /hp|smartphone/i.test(specialization))
+    ) {
+      specSelect.value = "Laptop & Smartphone (Keduanya)";
+    } else if (/smartphone|hp|tablet/i.test(specialization)) {
+      specSelect.value = "Smartphone / Tablet";
+    } else if (/laptop|pc|komputer/i.test(specialization)) {
+      specSelect.value = "Laptop / Notebook";
+    } else {
+      specSelect.value = "";
+    }
     $("merchantStatus").value = shop.status;
     $("formTitle").textContent = "Edit Data Mitra";
     $("cancelEditButton").classList.remove("hidden");
@@ -378,8 +393,12 @@
 
     const payload = {
       name: $("merchantName").value.trim(),
+      email: existing?.email
+        ? String(existing.email).trim().toLowerCase()
+        : null,
       city: $("merchantCity").value.trim(),
       address: $("merchantAddress").value.trim(),
+      maps_url: $("merchantMaps").value.trim(),
       lat: Number($("merchantLat").value) || null,
       lng: Number($("merchantLng").value) || null,
       phone,
@@ -496,14 +515,15 @@
       '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Mencari...';
 
     try {
+      const urlOnly = rawInput.match(/https?:\/\/\S+/i)?.[0] || rawInput;
       if (
-        /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(rawInput) &&
+        /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(urlOnly) &&
         window.RCBackend?.sb
       ) {
         const { data, error } = await window.RCBackend.sb.functions.invoke(
           "resolve-maps-url",
           {
-            body: { url: rawInput },
+            body: { url: urlOnly },
           },
         );
         if (!error && data?.lat && data?.lng) {
@@ -513,27 +533,74 @@
             "Koordinat berhasil diekstrak dari link pendek Maps.",
           );
         }
-        console.warn("Edge function response:", error || data);
       }
 
-      if (!/^https?:\/\//i.test(rawInput)) {
-        const city = $("merchantCity").value.trim();
-        const query = encodeURIComponent(
-          [rawInput, city, "Indonesia"].filter(Boolean).join(", "),
-        );
-        const res = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${query}`,
-        );
-        const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          $("merchantLat").value = Number(data[0].lat).toFixed(6);
-          $("merchantLng").value = Number(data[0].lon).toFixed(6);
-          return showToast("Koordinat ditemukan dari teks alamat.");
+      const addressSource = !/^https?:\/\//i.test(rawInput)
+        ? rawInput
+        : $("merchantAddress").value.trim();
+      const city = $("merchantCity").value.trim();
+
+      if (addressSource || city) {
+        const cleanedAddr = addressSource
+          .replace(
+            /\b(wilayah\s+sekitar|sekitar|dekat|depan|samping|belakang|seberang|area|kawasan)\b/gi,
+            " ",
+          )
+          .replace(/\b(jln|jl)\.?\s*/gi, "Jalan ")
+          .replace(/\s+/g, " ")
+          .trim();
+
+        const parts = cleanedAddr
+          .split(",")
+          .map((p) => p.trim())
+          .filter((p) => p.length >= 3);
+
+        const queries = [
+          cleanedAddr && city ? `${cleanedAddr}, ${city}, Indonesia` : "",
+          ...parts.map((p) =>
+            city ? `${p}, ${city}, Indonesia` : `${p}, Indonesia`,
+          ),
+          city ? `${city}, Indonesia` : "",
+        ].filter((v, i, arr) => Boolean(v) && arr.indexOf(v) === i);
+
+        for (const q of queries) {
+          try {
+            const photonRes = await fetch(
+              `https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(q)}`,
+            );
+            if (photonRes.ok) {
+              const photonData = await photonRes.json();
+              const coords = photonData?.features?.[0]?.geometry?.coordinates;
+              if (Array.isArray(coords) && coords.length >= 2) {
+                $("merchantLng").value = Number(coords[0]).toFixed(6);
+                $("merchantLat").value = Number(coords[1]).toFixed(6);
+                return showToast(
+                  "Koordinat berhasil ditemukan dari alamat mitra.",
+                );
+              }
+            }
+          } catch (_) {}
+
+          try {
+            const nomRes = await fetch(
+              `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`,
+            );
+            if (nomRes.ok) {
+              const nomData = await nomRes.json();
+              if (Array.isArray(nomData) && nomData.length > 0) {
+                $("merchantLat").value = Number(nomData[0].lat).toFixed(6);
+                $("merchantLng").value = Number(nomData[0].lon).toFixed(6);
+                return showToast(
+                  "Koordinat berhasil ditemukan dari alamat mitra.",
+                );
+              }
+            }
+          } catch (_) {}
         }
       }
 
       showToast(
-        "Koordinat tidak terbaca. Cek Console (F12) untuk detail respon Edge Function.",
+        "Koordinat belum ditemukan. Tempel link panjang Google Maps atau angka lat, lng.",
       );
     } catch (err) {
       console.warn("Ekstraksi koordinat gagal:", err);
@@ -544,7 +611,7 @@
         '<i class="fa-solid fa-arrow-down-long mr-1"></i>Ambil dari link Maps';
     }
   }
-  
+
   function useCurrentLocation() {
     if (!navigator.geolocation)
       return showToast("Browser ini tidak mendukung Geolocation.");
@@ -696,16 +763,16 @@
               await window.RCBackend.sb.from("merchants").insert([
                 {
                   name: shop.name,
+                  email: shop.email
+                    ? String(shop.email).trim().toLowerCase()
+                    : null,
                   address: shop.address || "",
                   city: shop.city || "Semarang",
                   lat: Number(shop.lat) || null,
                   lng: Number(shop.lng) || null,
                   phone: cleanPhone,
                   login_pin: shop.login_pin || "123456",
-                  specialization:
-                    shop.specialization ||
-                    shop.spec ||
-                    "",
+                  specialization: shop.specialization || shop.spec || "",
                   status: "Verified",
                 },
               ]);
@@ -739,12 +806,23 @@
       confirm(`Hapus mitra ${shop.name}?`)
     ) {
       try {
-        if (window.RCBackend?.sb && shop.source === "supabase") {
-          const { error } = await window.RCBackend.sb
-            .from("merchants")
-            .delete()
-            .eq("id", shop.id);
-          if (error) throw error;
+        if (
+          button.dataset.action === "delete" &&
+          confirm(`Hapus mitra ${shop.name}?`)
+        ) {
+          try {
+            if (window.RCBackend?.deleteMerchantByAdmin) {
+              await window.RCBackend.deleteMerchantByAdmin(shop.id);
+            }
+            if (window.RCMerchantStore) {
+              RCMerchantStore.remove(shop.id);
+            }
+            await renderAll();
+            showToast("Mitra dihapus dari database & daftar.");
+          } catch (err) {
+            console.error("Gagal menghapus mitra:", err);
+            showToast("Gagal menghapus dari Supabase: " + (err.message || err));
+          }
         }
         if (window.RCMerchantStore) {
           RCMerchantStore.remove(shop.id);

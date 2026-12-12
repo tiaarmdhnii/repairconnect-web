@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Dashboard Mitra Toko | RepairConnect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --rc-bg: #f6f5f0;
+        --rc-surface: #ffffff;
+        --rc-surface-muted: #faf9f5;
+        --rc-border: #e5e2d9;
+        --rc-border-strong: #d4cfc2;
+        --rc-primary: #134e4a;
+        --rc-primary-hover: #0f3d3a;
+        --rc-primary-soft: #e6f2f1;
+        --rc-accent: #c2592b;
+        --rc-accent-soft: #fdf1eb;
+        --rc-ink: #18181b;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        color: var(--rc-ink);
+        background-color: var(--rc-bg);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1,
+      h2,
+      h3,
+      .font-display {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        letter-spacing: -0.025em;
+      }
+
+      .font-mono-tech {
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .rc-surface-card {
+        background: var(--rc-surface);
+        border: 1px solid var(--rc-border);
+        box-shadow:
+          0 1px 2px rgba(24, 24, 27, 0.03),
+          0 10px 28px -14px rgba(24, 24, 27, 0.09);
+      }
+
+      .mitra-input {
+        width: 100%;
+        border: 1px solid var(--rc-border-strong);
+        border-radius: 0.75rem;
+        background: var(--rc-surface-muted);
+        padding: 0.65rem 0.85rem;
+        font-size: 0.8rem;
+        color: var(--rc-ink);
+        outline: none;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s,
+          background-color 0.15s;
+      }
+
+      .mitra-input:focus {
+        background: #ffffff;
+        border-color: var(--rc-primary);
+        box-shadow: 0 0 0 3px rgba(19, 78, 74, 0.14);
+      }
+
+      section[id] {
+        scroll-margin-top: 6.5rem;
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 7px;
+        height: 7px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: var(--rc-bg);
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: #cbc6b8;
+        border-radius: 9999px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: #a8a293;
+      }
+    </style>
+  </head>
+  <body
+    class="min-h-screen flex flex-col selection:bg-[#134e4a] selection:text-white"
+  >
+    <!-- ========================================== -->
+    <!-- NAVBAR PORTAL MITRA                        -->
+    <!-- ========================================== -->
+    <header
+      class="bg-white/95 backdrop-blur-md border-b border-[#e5e2d9] sticky top-0 z-40"
+    >
+      <!-- Baris Utama -->
+      <div
+        class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2"
+      >
+        <a
+          href="index.html"
+          class="flex items-center gap-2 sm:gap-2.5 shrink-0"
+        >
+          <div
+            class="bg-[#134e4a] text-white w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm shrink-0 relative overflow-hidden"
+          >
+            <i class="fa-solid fa-store"></i>
+            <span
+              class="absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full bg-[#e07a47]"
+            ></span>
+          </div>
+          <div>
+            <span
+              class="font-display font-extrabold text-sm sm:text-base tracking-tight text-zinc-900 block leading-none"
+              >RepairConnect</span
+            >
+            <span
+              class="font-mono-tech text-[8px] sm:text-[9px] text-[#134e4a] font-semibold uppercase tracking-wider block mt-0.5"
+              >Merchant Partner OS</span
+            >
+          </div>
+        </a>
+
+        <!-- Menu Navigasi (Desktop) -->
+        <nav
+          class="hidden md:flex items-center justify-center gap-1.5 text-xs font-semibold"
+        >
+          <a
+            href="#leadsSection"
+            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-zinc-600 hover:bg-[#f6f5f0] hover:text-[#134e4a] transition"
+            ><i class="fa-brands fa-whatsapp text-emerald-600"></i> Calon
+            Pelanggan</a
+          >
+          <a
+            href="#issueQrSection"
+            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-zinc-600 hover:bg-[#f6f5f0] hover:text-[#134e4a] transition"
+            ><i class="fa-solid fa-qrcode text-[#c2592b]"></i> Terbitkan QR
+            Passport</a
+          >
+          <a
+            href="#historySection"
+            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-zinc-600 hover:bg-[#f6f5f0] hover:text-[#134e4a] transition"
+            ><i class="fa-solid fa-shield-halved text-[#134e4a]"></i> Riwayat
+            Garansi</a
+          >
+        </nav>
+
+        <!-- Identitas Toko & Keluar -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div
+            class="flex items-center gap-2 bg-[#faf9f5] border border-[#e5e2d9] pl-2 pr-2.5 sm:pr-3 py-1 rounded-full"
+          >
+            <div
+              id="navShopInitial"
+              class="w-7 h-7 sm:w-8 sm:h-8 bg-[#134e4a] text-white rounded-full flex items-center justify-center text-xs font-extrabold shrink-0"
+            >
+              M
+            </div>
+            <div class="text-left leading-tight">
+              <p
+                id="navShopName"
+                class="text-xs font-bold text-zinc-900 truncate max-w-[90px] sm:max-w-[160px]"
+              >
+                Memuat Toko...
+              </p>
+              <p
+                class="font-mono-tech text-[9px] text-emerald-700 font-semibold flex items-center gap-1 whitespace-nowrap"
+              >
+                <i class="fa-solid fa-circle-check text-[8px]"></i> Mitra
+                Terverifikasi
+              </p>
+            </div>
+          </div>
+
+          <button
+            id="logoutMitraBtn"
+            type="button"
+            class="bg-[#faf9f5] hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-zinc-500 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs transition border border-[#e5e2d9] shrink-0"
+            title="Keluar dari Portal Mitra"
+          >
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-Navbar Navigasi (Khusus Mobile — Utuh Tanpa Geser) -->
+      <nav
+        class="md:hidden grid grid-cols-3 border-t border-[#e5e2d9]/80 bg-[#faf9f5]/95 text-[11px] font-semibold text-zinc-600"
+      >
+        <a
+          href="#leadsSection"
+          class="flex items-center justify-center gap-1 py-2.5 text-center hover:text-[#134e4a] transition"
+          ><i class="fa-brands fa-whatsapp text-emerald-600"></i>
+          <span>Pelanggan</span></a
+        >
+        <a
+          href="#issueQrSection"
+          class="flex items-center justify-center gap-1 py-2.5 text-center border-x border-[#e5e2d9]/60 hover:text-[#134e4a] transition"
+          ><i class="fa-solid fa-qrcode text-[#c2592b]"></i>
+          <span>Terbitkan QR</span></a
+        >
+        <a
+          href="#historySection"
+          class="flex items-center justify-center gap-1 py-2.5 text-center hover:text-[#134e4a] transition"
+          ><i class="fa-solid fa-shield-halved text-[#134e4a]"></i>
+          <span>Garansi</span></a
+        >
+      </nav>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- KONTEN UTAMA DASHBOARD MITRA               -->
+    <!-- ========================================== -->
+    <main
+      class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8"
+    >
+      <!-- Banner Profil Bengkel Mitra -->
+      <section
+        class="rc-surface-card rounded-3xl border-l-4 border-l-[#134e4a] p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+      >
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span
+              class="font-mono-tech bg-[#e6f2f1] text-[#134e4a] text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider"
+            >
+              PORTAL BENGKEL MITRA
+            </span>
+            <span
+              id="heroShopSpec"
+              class="font-mono-tech bg-[#fdf1eb] text-[#9a441e] border border-[#f2c8b3] text-[10px] font-bold px-2.5 py-0.5 rounded-full"
+            >
+              Spesialisasi Servis
+            </span>
+          </div>
+
+          <h1
+            id="heroShopName"
+            class="text-2xl sm:text-3xl font-extrabold text-zinc-900 leading-tight"
+          >
+            Dashboard Mitra RepairConnect
+          </h1>
+
+          <p
+            id="heroShopMeta"
+            class="text-xs sm:text-sm text-zinc-600 flex flex-wrap items-center gap-x-4 gap-y-1"
+          >
+            <span
+              ><i class="fa-solid fa-location-dot text-[#134e4a] mr-1"></i
+              >Memuat alamat toko...</span
+            >
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            id="refreshMitraBtn"
+            type="button"
+            class="border border-[#d4cfc2] bg-[#faf9f5] hover:bg-[#f0eee6] text-zinc-800 rounded-xl px-4 py-2.5 text-xs font-semibold transition flex items-center gap-2"
+          >
+            <i class="fa-solid fa-rotate text-[#134e4a]"></i>
+            <span>Segarkan Data</span>
+          </button>
+          <a
+            href="#issueQrSection"
+            class="bg-[#134e4a] hover:bg-[#0f3d3a] text-white rounded-xl px-4 py-2.5 text-xs font-semibold shadow-sm transition flex items-center gap-2"
+          >
+            <i class="fa-solid fa-qrcode text-amber-300"></i>
+            <span>Terbitkan QR Baru</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Kartu Ringkasan KPI -->
+      <section
+        aria-label="Statistik performa toko"
+        class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
+      >
+        <article class="rc-surface-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold text-zinc-500">Klik WA Masuk</p>
+            <div
+              class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-sm"
+            >
+              <i class="fa-brands fa-whatsapp"></i>
+            </div>
+          </div>
+          <strong
+            id="kpiLeadsTotal"
+            class="font-mono-tech text-2xl sm:text-3xl font-bold text-zinc-900 block mt-3"
+            >0</strong
+          >
+        </article>
+
+        <article class="rc-surface-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold text-zinc-500">Pelanggan Datang</p>
+            <div
+              class="w-8 h-8 rounded-xl bg-[#e6f2f1] text-[#134e4a] flex items-center justify-center text-xs"
+            >
+              <i class="fa-solid fa-user-check"></i>
+            </div>
+          </div>
+          <strong
+            id="kpiLeadsArrived"
+            class="font-mono-tech text-2xl sm:text-3xl font-bold text-[#134e4a] block mt-3"
+            >0</strong
+          >
+        </article>
+
+        <article class="rc-surface-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold text-zinc-500">QR Garansi Terbit</p>
+            <div
+              class="w-8 h-8 rounded-xl bg-[#fdf1eb] text-[#c2592b] flex items-center justify-center text-xs"
+            >
+              <i class="fa-solid fa-qrcode"></i>
+            </div>
+          </div>
+          <strong
+            id="kpiQrTotal"
+            class="font-mono-tech text-2xl sm:text-3xl font-bold text-[#c2592b] block mt-3"
+            >0</strong
+          >
+        </article>
+
+        <article class="rc-surface-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold text-zinc-500">Total Transaksi</p>
+            <div
+              class="w-8 h-8 rounded-xl bg-[#e6f2f1] text-[#134e4a] flex items-center justify-center text-xs"
+            >
+              <i class="fa-solid fa-wallet"></i>
+            </div>
+          </div>
+          <strong
+            id="kpiRevenue"
+            class="font-mono-tech text-lg sm:text-2xl font-bold text-zinc-900 block mt-3 truncate"
+            >Rp 0</strong
+          >
+        </article>
+      </section>
+
+      <!-- Grid Utama: Antrean Pelanggan WA & Form Penerbitan QR Passport -->
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Kolom Kiri (7 Kolom): Calon Pelanggan dari Klik WA -->
+        <section
+          id="leadsSection"
+          class="lg:col-span-7 rc-surface-card rounded-3xl overflow-hidden"
+        >
+          <div
+            class="px-5 sm:px-6 py-4 border-b border-[#e5e2d9] flex flex-wrap items-center justify-between gap-2"
+          >
+            <div>
+              <h2 class="font-extrabold text-base text-zinc-900">
+                Antrean Calon Pelanggan (Klik WA)
+              </h2>
+              <p class="text-[11px] text-zinc-500 mt-0.5">
+                Pelanggan yang menghubungi bengkel Anda dari hasil diagnosa AI.
+              </p>
+            </div>
+            <span
+              id="leadsCountBadge"
+              class="font-mono-tech text-[11px] font-bold bg-[#faf9f5] border border-[#e5e2d9] px-2.5 py-1 rounded-lg text-zinc-600"
+              >0 antrean</span
+            >
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-3">
+            <div
+              id="leadsContainer"
+              class="space-y-3 max-h-[540px] overflow-y-auto pr-0.5"
+            >
+              <p class="text-xs text-zinc-500 text-center py-8">
+                Memuat data calon pelanggan...
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Kolom Kanan (5 Kolom): Terbitkan Nota & QR Passport -->
+        <section
+          id="issueQrSection"
+          class="lg:col-span-5 rc-surface-card rounded-3xl overflow-hidden"
+        >
+          <div class="px-5 sm:px-6 py-4 border-b border-[#e5e2d9]">
+            <span
+              class="font-mono-tech text-[10px] font-bold uppercase tracking-widest text-[#c2592b]"
+            >
+              DIGITAL WARRANTY PASSPORT
+            </span>
+            <h2 class="font-extrabold text-base text-zinc-900 mt-1">
+              Terbitkan Sertifikat Garansi QR
+            </h2>
+            <p class="text-[11px] text-zinc-500 mt-0.5">
+              Buat nota garansi digital resmi setelah perangkat selesai
+              diservis.
+            </p>
+          </div>
+
+          <form id="issueQrForm" class="p-5 sm:p-6 space-y-3.5 text-xs">
+            <input type="hidden" id="selectedLeadId" />
+
+            <!-- Indikator jika terhubung dengan antrean WA -->
+            <div
+              id="linkedLeadBanner"
+              class="hidden bg-[#e6f2f1] border border-[#134e4a]/25 rounded-xl p-3 flex items-center justify-between gap-2"
+            >
+              <div class="text-[11px] text-[#134e4a] font-semibold">
+                <i class="fa-solid fa-link mr-1"></i>
+                Terkait antrean:
+                <span id="linkedLeadName" class="font-bold"></span>
+              </div>
+              <button
+                type="button"
+                id="unlinkLeadBtn"
+                class="text-[11px] font-bold text-[#c2592b] hover:underline shrink-0"
+              >
+                Lepas
+              </button>
+            </div>
+
+            <label class="block font-bold text-zinc-700">
+              Nama Pelanggan
+              <input
+                type="text"
+                id="qrCustomerName"
+                class="mitra-input mt-1.5"
+                placeholder="Contoh: Budi Santoso"
+                required
+              />
+            </label>
+
+            <label class="block font-bold text-zinc-700">
+              Perangkat &amp; Tipe / Model
+              <input
+                type="text"
+                id="qrDeviceModel"
+                class="mitra-input mt-1.5"
+                placeholder="Contoh: Laptop Asus ROG Zephyrus G14"
+                required
+              />
+            </label>
+
+            <label class="block font-bold text-zinc-700">
+              Detail Perbaikan &amp; Komponen Diganti
+              <textarea
+                id="qrRepairDetail"
+                rows="3"
+                class="mitra-input mt-1.5"
+                placeholder="Contoh: Ganti LCD IPS 144Hz Original + Repasta Thermal Grizzly"
+                required
+              ></textarea>
+            </label>
+
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block font-bold text-zinc-700">
+                Masa Garansi
+                <select id="qrWarrantyMonths" class="mitra-input mt-1.5">
+                  <option value="1">1 Bulan (30 Hari)</option>
+                  <option value="3" selected>3 Bulan (90 Hari)</option>
+                  <option value="6">6 Bulan (180 Hari)</option>
+                  <option value="12">12 Bulan (1 Tahun)</option>
+                </select>
+              </label>
+
+              <label class="block font-bold text-zinc-700">
+                Total Biaya (Rp)
+                <input
+                  type="number"
+                  id="qrTotalCost"
+                  min="0"
+                  step="1000"
+                  class="mitra-input font-mono-tech mt-1.5"
+                  placeholder="850000"
+                  required
+                />
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              id="issueQrSubmitBtn"
+              class="w-full rounded-xl bg-[#134e4a] hover:bg-[#0f3d3a] text-white py-3 text-xs sm:text-sm font-semibold shadow-md transition flex items-center justify-center gap-2 pt-3"
+            >
+              <i class="fa-solid fa-qrcode text-amber-300"></i>
+              <span>Simpan &amp; Terbitkan QR Passport</span>
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Riwayat Sertifikat Garansi QR Terbit -->
+      <section
+        id="historySection"
+        class="rc-surface-card rounded-3xl overflow-hidden"
+      >
+        <div
+          class="px-5 sm:px-6 py-4 border-b border-[#e5e2d9] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div>
+            <h2 class="font-extrabold text-base text-zinc-900">
+              Riwayat QR Passport &amp; Nota Garansi Toko
+            </h2>
+            <p class="text-[11px] text-zinc-500 mt-0.5">
+              Arsip sertifikat garansi digital yang dapat dicek pelanggan kapan
+              saja.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="relative w-full sm:w-64">
+              <i
+                class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"
+              ></i>
+              <input
+                type="search"
+                id="searchWarrantyInput"
+                class="mitra-input pl-8"
+                placeholder="Cari kode QR / pelanggan..."
+              />
+            </div>
+            <span
+              id="warrantyCountBadge"
+              class="font-mono-tech text-[11px] font-bold bg-[#faf9f5] border border-[#e5e2d9] px-2.5 py-2 rounded-xl text-zinc-600 shrink-0"
+              >0 nota</span
+            >
+          </div>
+        </div>
+
+        <div
+          id="warrantiesContainer"
+          class="p-5 sm:p-6 grid md:grid-cols-2 lg:grid-cols-3 gap-4"
+        >
+          <p class="text-xs text-zinc-500 col-span-full text-center py-8">
+            Memuat riwayat garansi...
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- MODAL HASIL TERBIT QR PASSPORT             -->
+    <!-- ========================================== -->
+    <div
+      id="qrResultModal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4"
+    >
+      <div
+        class="bg-white border border-[#e5e2d9] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative space-y-5"
+      >
+        <button
+          type="button"
+          id="closeQrResultModal"
+          class="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#faf9f5] border border-[#e5e2d9] text-zinc-500 hover:text-zinc-900 flex items-center justify-center"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="text-center space-y-1.5">
+          <span
+            class="font-mono-tech inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full"
+          >
+            <i class="fa-solid fa-circle-check"></i> QR Passport Aktif
+          </span>
+          <h3 class="text-xl font-extrabold text-zinc-900">
+            Sertifikat Garansi Terbit
+          </h3>
+          <p class="text-xs text-zinc-500">
+            Berikan kode QR ini kepada pelanggan untuk klaim garansi resmi.
+          </p>
+        </div>
+
+        <div
+          class="bg-[#faf9f5] border border-[#e5e2d9] rounded-2xl p-4 flex flex-col items-center gap-3"
+        >
+          <img
+            id="modalQrImage"
+            src=""
+            alt="QR Code Garansi"
+            class="w-36 h-36 rounded-xl bg-white p-2 border border-[#e5e2d9]"
+          />
+          <div class="text-center">
+            <p class="text-[10px] font-semibold text-zinc-400 uppercase">
+              Kode Passport
+            </p>
+            <p
+              id="modalQrCodeText"
+              class="font-mono-tech text-base font-bold text-[#134e4a] tracking-wider"
+            >
+              RC-QR-XXXX
+            </p>
+          </div>
+        </div>
+
+        <div
+          id="modalQrSummary"
+          class="text-xs text-zinc-600 space-y-1.5 bg-white border border-[#e5e2d9] rounded-2xl p-3.5"
+        ></div>
+
+        <div class="flex gap-2.5">
+          <button
+            type="button"
+            id="copyQrCodeBtn"
+            class="flex-1 bg-[#134e4a] hover:bg-[#0f3d3a] text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-1.5"
+          >
+            <i class="fa-regular fa-copy"></i>
+            <span>Salin Kode QR</span>
+          </button>
+          <button
+            type="button"
+            id="doneQrModalBtn"
+            class="border border-[#d4cfc2] bg-[#faf9f5] hover:bg-[#f0eee6] text-zinc-700 font-semibold py-2.5 px-4 rounded-xl text-xs transition"
+          >
+            Selesai
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notifikasi -->
+    <div
+      id="toast"
+      class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl bg-[#134e4a] border border-white/10 text-white px-4 py-3 shadow-xl text-xs font-semibold"
+    ></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="backend-client.js"></script>
+    <script>
+      (function () {
+        let activeMerchant = null;
+        let cachedLeads = [];
+        let cachedWarranties = [];
+        let lastGeneratedQrCode = "";
+
+        function showToast(msg) {
+          const toast = document.getElementById("toast");
+          toast.textContent = msg;
+          toast.classList.remove("hidden");
+          clearTimeout(window.__rcMitraToastTimer);
+          window.__rcMitraToastTimer = setTimeout(() => {
+            toast.classList.add("hidden");
+          }, 3400);
+        }
+
+        function formatRupiah(num) {
+          return new Intl.NumberFormat("id-ID", {
+            style: "currency",
+            currency: "IDR",
+            maximumFractionDigits: 0,
+          }).format(Number(num) || 0);
+        }
+
+        function formatDate(iso) {
+          if (!iso) return "-";
+          try {
+            return new Date(iso).toLocaleDateString("id-ID", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+          } catch {
+            return iso;
+          }
+        }
+
+        function escapeHtml(str) {
+          return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+
+        function renderMerchantHeader() {
+          const name = activeMerchant.name || "Mitra RepairConnect";
+          document.getElementById("navShopName").textContent = name;
+          document.getElementById("navShopInitial").textContent = name
+            .charAt(0)
+            .toUpperCase();
+          document.getElementById("heroShopName").textContent = name;
+          document.getElementById("heroShopSpec").textContent =
+            activeMerchant.specialization || "Servis Elektronik";
+
+          const addr = [activeMerchant.address, activeMerchant.city]
+            .filter(Boolean)
+            .join(", ");
+          document.getElementById("heroShopMeta").innerHTML = `
+            <span><i class="fa-solid fa-location-dot text-[#134e4a] mr-1"></i>${escapeHtml(addr || "Lokasi terdaftar")}</span>
+            <span class="font-mono-tech text-xs"><i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i>${escapeHtml(activeMerchant.phone || "-")}</span>
+          `;
+        }
+
+        function renderKPIs() {
+          const arrivedCount = cachedLeads.filter(
+            (l) => l.status === "Sudah Datang",
+          ).length;
+          const totalRevenue = cachedWarranties.reduce(
+            (sum, item) => sum + (Number(item.total_cost) || 0),
+            0,
+          );
+
+          document.getElementById("kpiLeadsTotal").textContent =
+            cachedLeads.length;
+          document.getElementById("kpiLeadsArrived").textContent = arrivedCount;
+          document.getElementById("kpiQrTotal").textContent =
+            cachedWarranties.length;
+          document.getElementById("kpiRevenue").textContent =
+            formatRupiah(totalRevenue);
+        }
+
+        function renderLeads() {
+          const container = document.getElementById("leadsContainer");
+          document.getElementById("leadsCountBadge").textContent =
+            `${cachedLeads.length} antrean`;
+
+          if (!cachedLeads.length) {
+            container.innerHTML = `
+              <div class="bg-[#faf9f5] border border-dashed border-[#d4cfc2] rounded-2xl p-8 text-center space-y-1.5">
+                <p class="text-xs font-bold text-zinc-700">Belum ada calon pelanggan dari klik WhatsApp</p>
+                <p class="text-[11px] text-zinc-500">Saat pelanggan memilih bengkel Anda di portal pelanggan, data keluhan akan muncul di sini.</p>
+              </div>
+            `;
+            return;
+          }
+
+          container.innerHTML = cachedLeads
+            .map((lead) => {
+              const isArrived = lead.status === "Sudah Datang";
+              return `
+                <div class="bg-[#faf9f5] border border-[#e5e2d9] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="space-y-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-bold text-sm text-zinc-900">${escapeHtml(lead.customer_name)}</span>
+                      <span class="font-mono-tech text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                        isArrived
+                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          : "bg-[#fdf1eb] text-[#9a441e] border border-[#f2c8b3]"
+                      }">
+                        ${escapeHtml(lead.status || "Klik WA")}
+                      </span>
+                    </div>
+                    <p class="text-xs font-semibold text-[#134e4a]">
+                      <i class="fa-solid fa-laptop-medical mr-1"></i>${escapeHtml(lead.device_info || "-")}
+                    </p>
+                    <p class="text-[11px] text-zinc-500">
+                      Estimasi AI: <span class="font-medium text-zinc-700">${escapeHtml(lead.damage_estimate || "-")}</span>
+                    </p>
+                    <p class="font-mono-tech text-[10px] text-zinc-400">
+                      ${formatDate(lead.created_at)}
+                    </p>
+                  </div>
+
+                  <div class="shrink-0">
+                    <button
+                      type="button"
+                      data-select-lead="${escapeHtml(lead.id)}"
+                      class="w-full sm:w-auto ${
+                        isArrived
+                          ? "bg-white hover:bg-[#e6f2f1] text-[#134e4a] border border-[#134e4a]/25"
+                          : "bg-[#134e4a] hover:bg-[#0f3d3a] text-white"
+                      } text-xs font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5"
+                    >
+                      <i class="fa-solid fa-qrcode"></i>
+                      <span>${isArrived ? "Terbitkan QR Lagi" : "Konfirmasi & Buat QR"}</span>
+                    </button>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          container.querySelectorAll("[data-select-lead]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const leadId = btn.getAttribute("data-select-lead");
+              const lead = cachedLeads.find(
+                (item) => String(item.id) === String(leadId),
+              );
+              if (!lead) return;
+
+              document.getElementById("selectedLeadId").value = lead.id;
+              document.getElementById("linkedLeadName").textContent =
+                lead.customer_name;
+              document
+                .getElementById("linkedLeadBanner")
+                .classList.remove("hidden");
+
+              document.getElementById("qrCustomerName").value =
+                lead.customer_name || "";
+              document.getElementById("qrDeviceModel").value =
+                lead.device_info !== "-" ? lead.device_info : "";
+              document.getElementById("qrRepairDetail").focus();
+
+              document
+                .getElementById("issueQrSection")
+                .scrollIntoView({ behavior: "smooth" });
+              showToast(`Form QR diisi dari data ${lead.customer_name}`);
+            });
+          });
+        }
+
+        function renderWarranties(keyword = "") {
+          const container = document.getElementById("warrantiesContainer");
+          const q = keyword.trim().toLowerCase();
+          const filtered = q
+            ? cachedWarranties.filter(
+                (w) =>
+                  String(w.qr_code_id || "")
+                    .toLowerCase()
+                    .includes(q) ||
+                  String(w.customer_name || "")
+                    .toLowerCase()
+                    .includes(q) ||
+                  String(w.device_model || "")
+                    .toLowerCase()
+                    .includes(q),
+              )
+            : cachedWarranties;
+
+          document.getElementById("warrantyCountBadge").textContent =
+            `${filtered.length} nota`;
+
+          if (!filtered.length) {
+            container.innerHTML = `
+              <div class="col-span-full bg-[#faf9f5] border border-dashed border-[#d4cfc2] rounded-2xl p-8 text-center">
+                <p class="text-xs font-bold text-zinc-700">Belum ada sertifikat garansi QR</p>
+                <p class="text-[11px] text-zinc-500 mt-1">Terbitkan QR Passport pertama Anda melalui formulir di atas.</p>
+              </div>
+            `;
+            return;
+          }
+
+          container.innerHTML = filtered
+            .map(
+              (item) => `
+              <article class="bg-[#faf9f5] border border-[#e5e2d9] rounded-2xl p-4 flex flex-col justify-between gap-3">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono-tech text-[11px] font-bold text-[#134e4a] bg-[#e6f2f1] px-2.5 py-1 rounded-lg">
+                      ${escapeHtml(item.qr_code_id)}
+                    </span>
+                    <span class="font-mono-tech text-[10px] font-bold text-[#9a441e] bg-[#fdf1eb] px-2 py-0.5 rounded-full">
+                      Garansi ${escapeHtml(item.warranty_months)} Bln
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 class="font-bold text-sm text-zinc-900">${escapeHtml(item.customer_name)}</h3>
+                    <p class="text-xs font-semibold text-zinc-700 mt-0.5">${escapeHtml(item.device_model)}</p>
+                  </div>
+
+                  <p class="text-[11px] text-zinc-500 leading-relaxed">
+                    ${escapeHtml(item.repair_detail)}
+                  </p>
+                </div>
+
+                <div class="pt-3 border-t border-[#e5e2d9] flex items-center justify-between gap-2">
+                  <div>
+                    <p class="font-mono-tech text-xs font-bold text-zinc-900">${formatRupiah(item.total_cost)}</p>
+                    <p class="font-mono-tech text-[10px] text-zinc-400">${formatDate(item.created_at)}</p>
+                  </div>
+                  <button
+                    type="button"
+                    data-view-qr="${escapeHtml(item.qr_code_id)}"
+                    class="bg-white hover:bg-[#e6f2f1] text-[#134e4a] border border-[#e5e2d9] px-3 py-1.5 rounded-xl text-[11px] font-bold transition"
+                  >
+                    <i class="fa-solid fa-qrcode mr-1"></i>Lihat QR
+                  </button>
+                </div>
+              </article>
+            `,
+            )
+            .join("");
+
+          container.querySelectorAll("[data-view-qr]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const code = btn.getAttribute("data-view-qr");
+              const found = cachedWarranties.find((w) => w.qr_code_id === code);
+              if (found) openQrModal(found);
+            });
+          });
+        }
+
+        function openQrModal(record) {
+          lastGeneratedQrCode = record.qr_code_id;
+          const qrDataUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
+            record.qr_code_id,
+          )}`;
+
+          document.getElementById("modalQrImage").src = qrDataUrl;
+          document.getElementById("modalQrCodeText").textContent =
+            record.qr_code_id;
+          document.getElementById("modalQrSummary").innerHTML = `
+            <div class="flex justify-between"><span class="text-zinc-400">Pelanggan:</span><strong class="text-zinc-900">${escapeHtml(record.customer_name)}</strong></div>
+            <div class="flex justify-between"><span class="text-zinc-400">Perangkat:</span><strong class="text-zinc-900">${escapeHtml(record.device_model)}</strong></div>
+            <div class="flex justify-between"><span class="text-zinc-400">Garansi:</span><strong class="text-[#134e4a]">${escapeHtml(record.warranty_months)} Bulan</strong></div>
+            <div class="flex justify-between"><span class="text-zinc-400">Total Biaya:</span><strong class="font-mono-tech text-zinc-900">${formatRupiah(record.total_cost)}</strong></div>
+          `;
+
+          const modal = document.getElementById("qrResultModal");
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        }
+
+        function closeQrModal() {
+          const modal = document.getElementById("qrResultModal");
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
+
+        async function loadDashboardData() {
+          try {
+            const data = await window.RCBackend.getMerchantDashboardData(
+              activeMerchant.id,
+            );
+            cachedLeads = data.leads || [];
+            cachedWarranties = data.warranties || [];
+            renderKPIs();
+            renderLeads();
+            renderWarranties(
+              document.getElementById("searchWarrantyInput").value,
+            );
+          } catch (err) {
+            showToast("Gagal memuat data dari server: " + err.message);
+          }
+        }
+
+        function clearLinkedLead() {
+          document.getElementById("selectedLeadId").value = "";
+          document.getElementById("linkedLeadBanner").classList.add("hidden");
+        }
+
+        window.addEventListener("DOMContentLoaded", async () => {
+          if (!window.RCBackend) {
+            alert("Koneksi backend Supabase belum tersedia.");
+            window.location.href = "index.html";
+            return;
+          }
+
+          activeMerchant = window.RCBackend.getActiveMerchant();
+          if (!activeMerchant || !activeMerchant.id) {
+            window.location.href = "index.html";
+            return;
+          }
+
+          renderMerchantHeader();
+          await loadDashboardData();
+
+          document
+            .getElementById("refreshMitraBtn")
+            .addEventListener("click", async () => {
+              showToast("Menyegarkan data toko...");
+              await loadDashboardData();
+            });
+
+          document
+            .getElementById("logoutMitraBtn")
+            .addEventListener("click", () => {
+              window.RCBackend.logoutMerchant();
+              window.location.href = "index.html";
+            });
+
+          document
+            .getElementById("unlinkLeadBtn")
+            .addEventListener("click", clearLinkedLead);
+
+          document
+            .getElementById("searchWarrantyInput")
+            .addEventListener("input", (e) => {
+              renderWarranties(e.target.value);
+            });
+
+          document
+            .getElementById("issueQrForm")
+            .addEventListener("submit", async (e) => {
+              e.preventDefault();
+              const submitBtn = document.getElementById("issueQrSubmitBtn");
+              submitBtn.disabled = true;
+              submitBtn.innerHTML =
+                '<i class="fa-solid fa-spinner fa-spin"></i> <span>Menerbitkan QR...</span>';
+
+              try {
+                const created =
+                  await window.RCBackend.confirmCustomerArrivalAndIssueQR({
+                    leadId:
+                      document.getElementById("selectedLeadId").value || null,
+                    merchantId: activeMerchant.id,
+                    customerName: document
+                      .getElementById("qrCustomerName")
+                      .value.trim(),
+                    deviceModel: document
+                      .getElementById("qrDeviceModel")
+                      .value.trim(),
+                    repairDetail: document
+                      .getElementById("qrRepairDetail")
+                      .value.trim(),
+                    warrantyMonths:
+                      document.getElementById("qrWarrantyMonths").value,
+                    totalCost: document.getElementById("qrTotalCost").value,
+                  });
+
+                e.target.reset();
+                clearLinkedLead();
+                await loadDashboardData();
+                openQrModal(created);
+              } catch (err) {
+                alert("Gagal menerbitkan QR Passport: " + err.message);
+              } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML =
+                  '<i class="fa-solid fa-qrcode text-amber-300"></i> <span>Simpan &amp; Terbitkan QR Passport</span>';
+              }
+            });
+
+          document
+            .getElementById("closeQrResultModal")
+            .addEventListener("click", closeQrModal);
+          document
+            .getElementById("doneQrModalBtn")
+            .addEventListener("click", closeQrModal);
+
+          document
+            .getElementById("copyQrCodeBtn")
+            .addEventListener("click", async () => {
+              if (!lastGeneratedQrCode) return;
+              try {
+                await navigator.clipboard.writeText(lastGeneratedQrCode);
+                showToast(`Kode ${lastGeneratedQrCode} berhasil disalin!`);
+              } catch {
+                showToast(`Kode QR: ${lastGeneratedQrCode}`);
+              }
+            });
+        });
+      })();
+    </script>
+  </body>
+</html>

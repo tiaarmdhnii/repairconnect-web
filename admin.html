@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
     <title>Dashboard Admin | RepairConnect</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link
@@ -10,155 +11,306 @@
       rel="stylesheet"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
     <style>
       :root {
         color-scheme: light;
-        --ink: #172033;
-        --blue: #1769aa;
-        --amber: #f3a712;
+        --rc-bg: #f6f5f0;
+        --rc-surface: #ffffff;
+        --rc-surface-muted: #faf9f5;
+        --rc-border: #e5e2d9;
+        --rc-border-strong: #d4cfc2;
+        --rc-primary: #134e4a;
+        --rc-primary-hover: #0f3d3a;
+        --rc-primary-soft: #e6f2f1;
+        --rc-accent: #c2592b;
+        --rc-accent-soft: #fdf1eb;
+        --rc-ink: #18181b;
       }
+
       body {
         font-family: "DM Sans", sans-serif;
-        color: var(--ink);
-        background: #f3f6f9;
+        color: var(--rc-ink);
+        background-color: var(--rc-bg);
+        -webkit-font-smoothing: antialiased;
       }
+
       h1,
       h2,
-      h3 {
-        font-family: "Manrope", sans-serif;
+      h3,
+      .font-display {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        letter-spacing: -0.025em;
       }
+
+      .font-mono-tech {
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .rc-surface-card {
+        background: var(--rc-surface);
+        border: 1px solid var(--rc-border);
+        box-shadow:
+          0 1px 2px rgba(24, 24, 27, 0.03),
+          0 10px 28px -14px rgba(24, 24, 27, 0.09);
+      }
+
       .admin-input {
         width: 100%;
-        border: 1px solid #d6e0e8;
-        border-radius: 9px;
-        background: #fff;
-        padding: 10px 12px;
-        font-size: 13px;
+        border: 1px solid var(--rc-border-strong);
+        border-radius: 0.75rem;
+        background: var(--rc-surface-muted);
+        padding: 0.65rem 0.85rem;
+        font-size: 0.8rem;
+        color: var(--rc-ink);
         outline: none;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s,
+          background-color 0.15s;
       }
+
       .admin-input:focus {
-        border-color: #3182bd;
-        box-shadow: 0 0 0 3px #3182bd20;
+        background: #ffffff;
+        border-color: var(--rc-primary);
+        box-shadow: 0 0 0 3px rgba(19, 78, 74, 0.14);
       }
+
       .table-scroll {
         overflow-x: auto;
       }
+
       .table-scroll table {
-        min-width: 860px;
+        min-width: 580px;
       }
+
       .login-backdrop {
-        background:
-          radial-gradient(ellipse at 18% 18%, #dcecf6 0, transparent 34%),
-          radial-gradient(ellipse at 92% 84%, #fff0cf 0, transparent 30%),
-          #f3f6f9;
+        background-color: var(--rc-bg);
+        background-image:
+          radial-gradient(
+            at 85% 15%,
+            rgba(19, 78, 74, 0.09) 0px,
+            transparent 48%
+          ),
+          radial-gradient(
+            at 15% 85%,
+            rgba(194, 89, 43, 0.08) 0px,
+            transparent 48%
+          ),
+          radial-gradient(#d6d2c4 0.85px, transparent 0.85px);
+        background-size:
+          100% 100%,
+          100% 100%,
+          22px 22px;
       }
+
       section[id] {
         scroll-margin-top: 5.5rem;
       }
+
       @media (min-width: 1024px) {
         .admin-sidebar {
           position: fixed;
-          top: 6rem;
-          bottom: 0;
+          top: 5.75rem;
+          bottom: 1.5rem;
           left: max(1rem, calc((100vw - 1440px) / 2 + 1rem));
-          width: 220px;
+          width: 230px;
           z-index: 20;
         }
       }
+
       @media (max-width: 640px) {
         .table-scroll table {
-          min-width: 760px;
+          min-width: 740px;
         }
+      }
+
+      /* ============================================================
+         PENYELARASAN OTOMATIS KOMPONEN DINAMIS DARI admin.js
+         ============================================================ */
+      .admin-nav-link.bg-blue-50,
+      .admin-nav-link[aria-current="page"] {
+        background-color: var(--rc-primary-soft) !important;
+        color: var(--rc-primary) !important;
+      }
+
+      #merchantRows .bg-blue-50,
+      #passportRows .bg-blue-50,
+      #radiusResults .bg-blue-50 {
+        background-color: var(--rc-primary-soft) !important;
+      }
+
+      #merchantRows .text-blue-600,
+      #merchantRows .text-blue-700,
+      #merchantRows .text-blue-800,
+      #passportRows .text-blue-700,
+      #radiusResults .text-blue-700 {
+        color: var(--rc-primary) !important;
+      }
+
+      #merchantRows .bg-blue-600,
+      #merchantRows .bg-blue-700 {
+        background-color: var(--rc-primary) !important;
+      }
+
+      #merchantRows tbody tr:hover,
+      #merchantRows tr:hover {
+        background-color: #faf9f5;
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 7px;
+        height: 7px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: var(--rc-bg);
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: #cbc6b8;
+        border-radius: 9999px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: #a8a293;
       }
     </style>
   </head>
-  <body class="min-h-screen">
+  <body class="min-h-screen selection:bg-[#134e4a] selection:text-white">
+    <!-- ========================================== -->
+    <!-- 1. HALAMAN LOGIN ADMIN                     -->
+    <!-- ========================================== -->
     <main
       id="loginView"
       class="login-backdrop min-h-screen flex items-center justify-center px-4 py-10"
     >
       <section
-        class="w-full max-w-md bg-white border border-slate-200 shadow-xl shadow-slate-900/5 rounded-2xl p-7 sm:p-9"
+        class="w-full max-w-md bg-white border border-[#e5e2d9] shadow-2xl shadow-zinc-900/5 rounded-3xl p-7 sm:p-9"
       >
-        <a
-          href="index.html"
-          class="inline-flex items-center gap-2 text-sm font-bold text-slate-700 hover:text-blue-700"
-          ><span
-            class="w-9 h-9 rounded-xl bg-blue-700 text-white grid place-items-center text-xs"
-            >RC</span
+        <a href="index.html" class="inline-flex items-center gap-2.5 group">
+          <div
+            class="bg-[#134e4a] text-white w-10 h-10 rounded-xl flex items-center justify-center shadow-sm relative overflow-hidden"
           >
-          RepairConnect</a
-        >
-        <div class="mt-8">
-          <p
-            class="text-[11px] font-extrabold tracking-widest uppercase text-amber-700"
+            <i class="fa-solid fa-screwdriver-wrench text-sm"></i>
+            <span
+              class="absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full bg-[#e07a47]"
+            ></span>
+          </div>
+          <div>
+            <span
+              class="font-display font-extrabold text-base tracking-tight text-zinc-900 block leading-none group-hover:text-[#134e4a] transition"
+              >RepairConnect</span
+            >
+            <span
+              class="font-mono-tech text-[9px] text-[#134e4a] font-semibold tracking-wider uppercase block mt-0.5"
+              >Admin Console</span
+            >
+          </div>
+        </a>
+
+        <div class="mt-7 pt-6 border-t border-[#e5e2d9]">
+          <span
+            class="font-mono-tech inline-flex items-center gap-1.5 text-[10px] font-bold tracking-widest uppercase text-[#9a441e] bg-[#fdf1eb] border border-[#f2c8b3] px-2.5 py-1 rounded-full"
           >
-            Admin Console
-          </p>
-          <h1 class="text-2xl font-extrabold mt-2">Masuk ke Dashboard</h1>
-          <p class="text-sm text-slate-500 mt-2">
-            Gunakan PIN demo untuk mengelola mitra dan memantau nota.
+            <span class="w-1.5 h-1.5 rounded-full bg-[#c2592b]"></span>
+            Restricted Access
+          </span>
+          <h1 class="text-2xl font-extrabold text-zinc-900 mt-3">
+            Masuk ke Dashboard Admin
+          </h1>
+          <p class="text-xs sm:text-sm text-zinc-500 mt-1.5 leading-relaxed">
+            Masukkan PIN otorisasi untuk mengelola verifikasi bengkel mitra,
+            simulasi GPS, dan arsip QR Passport.
           </p>
         </div>
-        <form id="loginForm" class="mt-7 space-y-4">
-          <label class="block text-xs font-bold text-slate-700" for="adminPin"
-            >PIN Admin
+
+        <form id="loginForm" class="mt-6 space-y-4">
+          <label class="block text-xs font-bold text-zinc-700" for="adminPin">
+            PIN Admin
             <input
               id="adminPin"
-              class="admin-input mt-2"
+              class="admin-input font-mono-tech text-base tracking-[0.25em] mt-1.5"
               type="password"
               inputmode="numeric"
               autocomplete="current-password"
               maxlength="12"
-              placeholder="Masukkan PIN"
+              placeholder="••••••"
               required
             />
           </label>
+
           <p
             id="loginError"
-            class="hidden text-xs font-semibold text-rose-700"
+            class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5"
           ></p>
+
           <button
-            class="w-full rounded-lg bg-blue-700 hover:bg-blue-800 text-white py-3 text-sm font-bold transition"
+            class="w-full rounded-xl bg-[#134e4a] hover:bg-[#0f3d3a] text-white py-3.5 text-sm font-semibold shadow-md transition flex items-center justify-center gap-2"
           >
-            <i class="fa-solid fa-lock-open mr-2"></i>Masuk
+            <i class="fa-solid fa-lock-open text-amber-300 text-xs"></i>
+            <span>Masuk ke Konsol</span>
           </button>
-          <p class="text-[11px] text-slate-400 text-center">
-            PIN demo: <span class="font-bold text-slate-600">123456</span>
-          </p>
+
+          <div
+            class="bg-[#faf9f5] border border-[#e5e2d9] rounded-xl p-2.5 text-center"
+          >
+            <p class="text-[11px] text-zinc-500">
+              PIN demo:
+              <span
+                class="font-mono-tech font-bold text-[#134e4a] bg-[#e6f2f1] px-2 py-0.5 rounded-md ml-1"
+                >123456</span
+              >
+            </p>
+          </div>
         </form>
       </section>
     </main>
 
+    <!-- ========================================== -->
+    <!-- 2. DASHBOARD ADMIN                         -->
+    <!-- ========================================== -->
     <div id="dashboardView" class="hidden min-h-screen">
       <header
-        class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200"
+        class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#e5e2d9]"
       >
         <div
           class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3"
         >
           <a href="index.html" class="flex items-center gap-2.5 min-w-0">
-            <span
-              class="w-9 h-9 rounded-xl bg-blue-700 text-white grid place-items-center text-xs font-extrabold shrink-0"
-              >RC</span
+            <div
+              class="bg-[#134e4a] text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm shrink-0 relative overflow-hidden"
             >
-            <span class="min-w-0"
-              ><span
-                class="block font-extrabold text-sm sm:text-base leading-tight"
+              <i class="fa-solid fa-screwdriver-wrench"></i>
+              <span
+                class="absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full bg-[#e07a47]"
+              ></span>
+            </div>
+            <span class="min-w-0">
+              <span
+                class="font-display block font-extrabold text-sm sm:text-base text-zinc-900 leading-none"
                 >RepairConnect</span
-              ><span class="block text-[10px] text-slate-500"
-                >Dashboard Admin</span
-              ></span
-            >
+              >
+              <span
+                class="font-mono-tech block text-[9px] text-[#134e4a] font-semibold uppercase tracking-wider mt-0.5"
+                >Admin Console</span
+              >
+            </span>
           </a>
+
           <div class="flex items-center gap-2">
+            <span
+              id="syncStatus"
+              class="hidden sm:inline-flex items-center gap-1.5 font-mono-tech text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full font-semibold"
+              ><i class="fa-solid fa-circle-check"></i> Tersinkron lokal</span
+            >
             <button
               id="sidebarToggle"
               type="button"
-              class="lg:hidden border border-slate-200 hover:bg-slate-50 rounded-lg w-9 h-9 text-slate-700"
+              class="lg:hidden border border-[#e5e2d9] bg-[#faf9f5] hover:bg-[#f0eee6] rounded-xl w-9 h-9 text-zinc-700 transition"
               aria-label="Buka menu dashboard"
               aria-controls="mobileSidebar"
               aria-expanded="false"
@@ -166,47 +318,45 @@
             >
               <i class="fa-solid fa-bars"></i>
             </button>
-            <span
-              id="syncStatus"
-              class="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-emerald-700 font-semibold"
-              ><i class="fa-solid fa-circle-check"></i> Tersinkron lokal</span
-            >
             <button
               id="logoutButton"
-              class="border border-slate-200 hover:bg-slate-50 rounded-lg px-3 py-2 text-xs font-bold text-slate-700"
+              class="border border-[#e5e2d9] bg-[#faf9f5] hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-zinc-600 transition flex items-center gap-1.5"
             >
-              <i class="fa-solid fa-arrow-right-from-bracket mr-1.5"></i>Keluar
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Keluar</span>
             </button>
           </div>
         </div>
+
+        <!-- Drawer Navigasi Mobile -->
         <div
           id="mobileSidebar"
-          class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-3"
+          class="hidden lg:hidden border-t border-[#e5e2d9] bg-[#faf9f5] px-4 py-3"
         >
           <nav class="grid grid-cols-2 gap-2" aria-label="Menu dashboard">
             <a
               data-admin-nav
               href="#overview"
-              class="admin-nav-link rounded-lg px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-blue-50 hover:text-blue-800"
+              class="admin-nav-link rounded-xl bg-white border border-[#e5e2d9] px-3 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-[#e6f2f1] hover:text-[#134e4a] transition"
               ><i class="fa-solid fa-chart-pie w-5"></i>Ringkasan</a
             >
             <a
               data-admin-nav
               href="#merchants"
-              class="admin-nav-link rounded-lg px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-blue-50 hover:text-blue-800"
-              ><i class="fa-solid fa-store w-5"></i>Mitra & Verifikasi</a
+              class="admin-nav-link rounded-xl bg-white border border-[#e5e2d9] px-3 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-[#e6f2f1] hover:text-[#134e4a] transition"
+              ><i class="fa-solid fa-store w-5"></i>Mitra &amp; Verifikasi</a
             >
             <a
               data-admin-nav
               href="#radius"
-              class="admin-nav-link rounded-lg px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-blue-50 hover:text-blue-800"
+              class="admin-nav-link rounded-xl bg-white border border-[#e5e2d9] px-3 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-[#e6f2f1] hover:text-[#134e4a] transition"
               ><i class="fa-solid fa-location-crosshairs w-5"></i>Simulasi
               GPS</a
             >
             <a
               data-admin-nav
               href="#passports"
-              class="admin-nav-link rounded-lg px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-blue-50 hover:text-blue-800"
+              class="admin-nav-link rounded-xl bg-white border border-[#e5e2d9] px-3 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-[#e6f2f1] hover:text-[#134e4a] transition"
               ><i class="fa-solid fa-qrcode w-5"></i>Nota Digital</a
             >
           </nav>
@@ -215,8 +365,9 @@
 
       <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <div
-          class="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-5 lg:gap-7 items-start"
+          class="grid lg:grid-cols-[230px_minmax(0,1fr)] gap-5 lg:gap-7 items-start"
         >
+          <!-- Sidebar Desktop -->
           <aside
             class="admin-sidebar hidden lg:block"
             aria-label="Sidebar dashboard"
@@ -224,33 +375,33 @@
             <div class="flex h-full flex-col gap-3">
               <div class="px-3">
                 <p
-                  class="text-[10px] font-extrabold tracking-widest uppercase text-slate-400"
+                  class="font-mono-tech text-[10px] font-bold tracking-widest uppercase text-zinc-400"
                 >
-                  Menu Dashboard
+                  Menu Konsol
                 </p>
               </div>
               <nav
-                class="flex flex-1 flex-col bg-white border border-slate-200 rounded-xl p-2 space-y-1"
+                class="rc-surface-card flex flex-1 flex-col rounded-2xl p-2.5 space-y-1"
                 aria-label="Navigasi dashboard"
               >
                 <a
                   data-admin-nav
                   href="#overview"
-                  class="admin-nav-link flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-blue-50 hover:text-blue-800"
+                  class="admin-nav-link flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-[#f6f5f0] hover:text-[#134e4a] transition"
                   ><i class="fa-solid fa-chart-pie w-5 text-center"></i
                   >Ringkasan</a
                 >
                 <a
                   data-admin-nav
                   href="#merchants"
-                  class="admin-nav-link flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-blue-50 hover:text-blue-800"
-                  ><i class="fa-solid fa-store w-5 text-center"></i>Mitra &
+                  class="admin-nav-link flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-[#f6f5f0] hover:text-[#134e4a] transition"
+                  ><i class="fa-solid fa-store w-5 text-center"></i>Mitra &amp;
                   Verifikasi</a
                 >
                 <a
                   data-admin-nav
                   href="#radius"
-                  class="admin-nav-link flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-blue-50 hover:text-blue-800"
+                  class="admin-nav-link flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-[#f6f5f0] hover:text-[#134e4a] transition"
                   ><i
                     class="fa-solid fa-location-crosshairs w-5 text-center"
                   ></i
@@ -259,14 +410,15 @@
                 <a
                   data-admin-nav
                   href="#passports"
-                  class="admin-nav-link flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-blue-50 hover:text-blue-800"
+                  class="admin-nav-link flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-[#f6f5f0] hover:text-[#134e4a] transition"
                   ><i class="fa-solid fa-qrcode w-5 text-center"></i>Nota
                   Digital</a
                 >
-                <div class="my-2 mt-auto border-t border-slate-100"></div>
+
+                <div class="my-2 mt-auto border-t border-[#e5e2d9]"></div>
                 <a
                   href="index.html"
-                  class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-bold text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                  class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-zinc-500 hover:bg-[#faf9f5] hover:text-[#134e4a] transition"
                   ><i
                     class="fa-solid fa-arrow-up-right-from-square w-5 text-center"
                   ></i
@@ -275,132 +427,157 @@
               </nav>
             </div>
           </aside>
+
+          <!-- Konten Utama -->
           <div class="min-w-0 space-y-7 lg:col-start-2">
+            <!-- Header Banner Operasional -->
             <section
               id="overview"
-              class="flex flex-col sm:flex-row sm:items-end justify-between gap-3"
+              class="rc-surface-card rounded-3xl border-l-4 border-l-[#134e4a] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
               <div>
-                <p
-                  class="text-[11px] font-extrabold tracking-widest uppercase text-amber-700"
+                <span
+                  class="font-mono-tech bg-[#e6f2f1] text-[#134e4a] text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider"
                 >
-                  Operasional Nasional
-                </p>
-                <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">
-                  Mitra & Aktivitas
+                  OPERASIONAL NASIONAL
+                </span>
+                <h1
+                  class="text-2xl sm:text-3xl font-extrabold text-zinc-900 mt-3 leading-tight"
+                >
+                  Manajemen Mitra &amp; Aktivitas
                 </h1>
-                <p class="text-sm text-slate-500 mt-1">
-                  Kelola verifikasi, jangkauan daerah, dan riwayat
-                  RepairConnect.
+                <p class="text-xs sm:text-sm text-zinc-600 mt-1.5 max-w-2xl">
+                  Kelola status verifikasi bengkel mitra, jangkauan koordinat
+                  daerah, dan riwayat sertifikat garansi digital RepairConnect.
                 </p>
               </div>
               <button
                 id="refreshButton"
-                class="self-start sm:self-auto border border-slate-300 bg-white hover:bg-slate-50 rounded-lg px-3.5 py-2.5 text-xs font-bold"
+                class="self-start sm:self-center shrink-0 border border-[#d4cfc2] bg-[#faf9f5] hover:bg-[#f0eee6] text-zinc-800 rounded-xl px-4 py-2.5 text-xs font-semibold transition flex items-center gap-2"
               >
-                <i class="fa-solid fa-rotate mr-1.5"></i>Segarkan Data
+                <i class="fa-solid fa-rotate text-[#134e4a]"></i>
+                <span>Segarkan Data</span>
               </button>
             </section>
 
+            <!-- Kartu Ringkasan KPI -->
             <section
               aria-label="Ringkasan statistik"
               class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4"
             >
-              <article
-                class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5"
-              >
-                <p class="text-xs font-semibold text-slate-500">Total Mitra</p>
-                <div class="flex items-end justify-between mt-3">
-                  <strong id="kpiTotal" class="text-3xl font-extrabold"
-                    >0</strong
-                  ><i class="fa-solid fa-store text-blue-700 text-lg"></i>
+              <article class="rc-surface-card rounded-2xl p-4 sm:p-5">
+                <div class="flex items-center justify-between">
+                  <p class="text-xs font-semibold text-zinc-500">Total Mitra</p>
+                  <div
+                    class="w-8 h-8 rounded-xl bg-[#e6f2f1] text-[#134e4a] flex items-center justify-center text-xs"
+                  >
+                    <i class="fa-solid fa-store"></i>
+                  </div>
                 </div>
+                <strong
+                  id="kpiTotal"
+                  class="font-mono-tech text-2xl sm:text-3xl font-bold text-zinc-900 block mt-3"
+                  >0</strong
+                >
               </article>
-              <article
-                class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5"
-              >
-                <p class="text-xs font-semibold text-slate-500">
-                  Terverifikasi
-                </p>
-                <div class="flex items-end justify-between mt-3">
-                  <strong
-                    id="kpiVerified"
-                    class="text-3xl font-extrabold text-emerald-700"
-                    >0</strong
-                  ><i
-                    class="fa-solid fa-circle-check text-emerald-600 text-lg"
-                  ></i>
+
+              <article class="rc-surface-card rounded-2xl p-4 sm:p-5">
+                <div class="flex items-center justify-between">
+                  <p class="text-xs font-semibold text-zinc-500">
+                    Terverifikasi
+                  </p>
+                  <div
+                    class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs"
+                  >
+                    <i class="fa-solid fa-circle-check"></i>
+                  </div>
                 </div>
+                <strong
+                  id="kpiVerified"
+                  class="font-mono-tech text-2xl sm:text-3xl font-bold text-emerald-700 block mt-3"
+                  >0</strong
+                >
               </article>
-              <article
-                class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5"
-              >
-                <p class="text-xs font-semibold text-slate-500">
-                  Menunggu Verifikasi
-                </p>
-                <div class="flex items-end justify-between mt-3">
-                  <strong
-                    id="kpiPending"
-                    class="text-3xl font-extrabold text-amber-700"
-                    >0</strong
-                  ><i
-                    class="fa-solid fa-hourglass-half text-amber-600 text-lg"
-                  ></i>
+
+              <article class="rc-surface-card rounded-2xl p-4 sm:p-5">
+                <div class="flex items-center justify-between">
+                  <p class="text-xs font-semibold text-zinc-500">
+                    Menunggu Verifikasi
+                  </p>
+                  <div
+                    class="w-8 h-8 rounded-xl bg-[#fdf1eb] text-[#c2592b] flex items-center justify-center text-xs"
+                  >
+                    <i class="fa-solid fa-hourglass-half"></i>
+                  </div>
                 </div>
+                <strong
+                  id="kpiPending"
+                  class="font-mono-tech text-2xl sm:text-3xl font-bold text-[#c2592b] block mt-3"
+                  >0</strong
+                >
               </article>
-              <article
-                class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5"
-              >
-                <p class="text-xs font-semibold text-slate-500">
-                  Kota / Daerah Terjangkau
-                </p>
-                <div class="flex items-end justify-between mt-3">
-                  <strong
-                    id="kpiAreas"
-                    class="text-3xl font-extrabold text-blue-800"
-                    >0</strong
-                  ><i
-                    class="fa-solid fa-map-location-dot text-blue-700 text-lg"
-                  ></i>
+
+              <article class="rc-surface-card rounded-2xl p-4 sm:p-5">
+                <div class="flex items-center justify-between">
+                  <p class="text-xs font-semibold text-zinc-500">
+                    Kota / Daerah Terjangkau
+                  </p>
+                  <div
+                    class="w-8 h-8 rounded-xl bg-[#e6f2f1] text-[#134e4a] flex items-center justify-center text-xs"
+                  >
+                    <i class="fa-solid fa-map-location-dot"></i>
+                  </div>
                 </div>
+                <strong
+                  id="kpiAreas"
+                  class="font-mono-tech text-2xl sm:text-3xl font-bold text-[#134e4a] block mt-3"
+                  >0</strong
+                >
               </article>
             </section>
 
+            <!-- Daftar Mitra & Form Manajemen -->
             <section
               id="merchants"
-              class="grid xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)] gap-5 items-start"
+              class="grid xl:grid-cols-[minmax(0,1.45fr)_minmax(310px,0.55fr)] gap-5 items-start"
             >
+              <!-- Tabel Daftar Mitra -->
               <section
                 id="radius"
-                class="bg-white border border-slate-200 rounded-xl overflow-hidden"
+                class="rc-surface-card rounded-3xl overflow-hidden"
               >
                 <div
-                  class="px-4 sm:px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3"
+                  class="px-5 sm:px-6 py-4 border-b border-[#e5e2d9] flex items-center justify-between gap-3"
                 >
                   <div>
-                    <h2 class="font-extrabold text-base">Daftar Mitra</h2>
-                    <p class="text-[11px] text-slate-500 mt-0.5">
-                      Perubahan langsung tersimpan di browser ini.
+                    <h2 class="font-extrabold text-base text-zinc-900">
+                      Daftar Bengkel Mitra
+                    </h2>
+                    <p class="text-[11px] text-zinc-500 mt-0.5">
+                      Perubahan status verifikasi langsung tersinkron pada
+                      pencarian pelanggan.
                     </p>
                   </div>
                   <span
                     id="tableCount"
-                    class="text-[11px] font-bold text-slate-500"
+                    class="font-mono-tech text-[11px] font-bold bg-[#faf9f5] border border-[#e5e2d9] px-2.5 py-1 rounded-lg text-zinc-600"
                   ></span>
                 </div>
-                <div class="p-4 sm:p-5 space-y-4">
+
+                <div class="p-5 sm:p-6 space-y-4">
                   <div class="grid sm:grid-cols-[1fr_190px_160px] gap-2.5">
-                    <label class="relative"
-                      ><span class="sr-only">Cari nama toko</span
-                      ><i
-                        class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"
-                      ></i
-                      ><input
+                    <label class="relative">
+                      <span class="sr-only">Cari nama toko</span>
+                      <i
+                        class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"
+                      ></i>
+                      <input
                         id="searchInput"
                         class="admin-input pl-9"
                         type="search"
                         placeholder="Cari nama toko..."
-                    /></label>
+                      />
+                    </label>
                     <select
                       id="cityFilter"
                       class="admin-input"
@@ -418,144 +595,185 @@
                       <option>Pending</option>
                     </select>
                   </div>
-                  <div class="table-scroll border border-slate-200 rounded-lg">
+
+                  <div
+                    class="table-scroll border border-[#e5e2d9] rounded-2xl overflow-hidden"
+                  >
                     <table class="w-full text-left text-xs">
-                      <thead class="bg-slate-50 text-slate-500">
+                      <thead
+                        class="bg-[#faf9f5] text-zinc-500 border-b border-[#e5e2d9]"
+                      >
                         <tr>
-                          <th class="px-3 py-3 font-bold">Nama Toko</th>
-                          <th class="px-3 py-3 font-bold">Daerah</th>
-                          <th class="px-3 py-3 font-bold">Spesialisasi</th>
-                          <th class="px-3 py-3 font-bold">Status</th>
-                          <th class="px-3 py-3 font-bold">Aksi</th>
+                          <th
+                            class="px-2.5 sm:px-3 py-3 font-mono-tech text-[11px] font-bold uppercase tracking-wider"
+                          >
+                            Nama Toko
+                          </th>
+                          <th
+                            class="px-2.5 sm:px-3 py-3 font-mono-tech text-[11px] font-bold uppercase tracking-wider"
+                          >
+                            Daerah
+                          </th>
+                          <th
+                            class="px-2.5 sm:px-3 py-3 font-mono-tech text-[11px] font-bold uppercase tracking-wider"
+                          >
+                            Spesialisasi
+                          </th>
+                          <th
+                            class="px-2.5 sm:px-3 py-3 font-mono-tech text-[11px] font-bold uppercase tracking-wider"
+                          >
+                            Status
+                          </th>
+                          <th
+                            class="px-2.5 sm:px-3 py-3 font-mono-tech text-[11px] font-bold uppercase tracking-wider"
+                          >
+                            Aksi
+                          </th>
                         </tr>
                       </thead>
                       <tbody
                         id="merchantRows"
-                        class="divide-y divide-slate-100"
+                        class="divide-y divide-[#e5e2d9]/70 bg-white"
                       ></tbody>
                     </table>
                   </div>
+
                   <p
                     id="emptyMerchants"
-                    class="hidden py-8 text-center text-xs text-slate-500"
+                    class="hidden py-8 text-center text-xs text-zinc-500 bg-[#faf9f5] rounded-2xl border border-dashed border-[#d4cfc2]"
                   >
                     Tidak ada mitra yang cocok dengan filter.
                   </p>
                 </div>
               </section>
 
+              <!-- Form Tambah / Edit Mitra -->
               <section
                 id="merchantFormPanel"
-                class="bg-white border border-slate-200 rounded-xl overflow-hidden"
+                class="rc-surface-card rounded-3xl overflow-hidden"
               >
-                <div class="px-4 sm:px-5 py-4 border-b border-slate-200">
+                <div class="px-5 sm:px-6 py-4 border-b border-[#e5e2d9]">
                   <p
-                    class="text-[10px] font-extrabold uppercase tracking-widest text-blue-700"
+                    class="font-mono-tech text-[10px] font-bold uppercase tracking-widest text-[#c2592b]"
                   >
                     Manajemen Data
                   </p>
-                  <h2 id="formTitle" class="font-extrabold text-base mt-1">
+                  <h2
+                    id="formTitle"
+                    class="font-extrabold text-base text-zinc-900 mt-1"
+                  >
                     Tambah Mitra
                   </h2>
                 </div>
-                <form id="merchantForm" class="p-4 sm:p-5 space-y-3 text-xs">
+
+                <form id="merchantForm" class="p-5 sm:p-6 space-y-3.5 text-xs">
                   <input id="merchantId" type="hidden" />
-                  <label class="block font-bold text-slate-700"
+
+                  <label class="block font-bold text-zinc-700"
                     >Nama Toko Servis<input
                       id="merchantName"
                       class="admin-input mt-1.5"
                       required
-                      placeholder="Nama toko"
+                      placeholder="Contoh: Laksana Komputer"
                   /></label>
+
                   <div class="grid grid-cols-2 gap-2.5">
-                    <label class="block font-bold text-slate-700"
+                    <label class="block font-bold text-zinc-700"
                       >Kota / Kabupaten<input
                         id="merchantCity"
                         class="admin-input mt-1.5"
                         required
-                        placeholder="Bandung" /></label
-                    ><label class="block font-bold text-slate-700"
+                        placeholder="Semarang" /></label
+                    ><label class="block font-bold text-zinc-700"
                       >Provinsi<input
                         id="merchantProvince"
                         class="admin-input mt-1.5"
                         required
-                        placeholder="Jawa Barat"
+                        placeholder="Jawa Tengah"
                     /></label>
                   </div>
-                  <label class="block font-bold text-slate-700"
+
+                  <label class="block font-bold text-zinc-700"
                     >Alamat Lengkap<input
                       id="merchantAddress"
                       class="admin-input mt-1.5"
                       required
                       placeholder="Jalan, kecamatan, kode pos"
                   /></label>
-                  <label class="block font-bold text-slate-700"
+
+                  <label class="block font-bold text-zinc-700"
                     >Link Google Maps<input
                       id="merchantMaps"
                       type="text"
                       class="admin-input mt-1.5"
                       placeholder="https://maps.google.com/..."
                   /></label>
+
                   <div class="grid grid-cols-2 gap-2.5">
-                    <label class="block font-bold text-slate-700"
+                    <label class="block font-bold text-zinc-700"
                       >Latitude<input
                         id="merchantLat"
                         type="number"
                         min="-90"
                         max="90"
                         step="any"
-                        class="admin-input mt-1.5"
+                        class="admin-input font-mono-tech mt-1.5"
                         required
-                        placeholder="-6.9147" /></label
-                    ><label class="block font-bold text-slate-700"
+                        placeholder="-6.9822" /></label
+                    ><label class="block font-bold text-zinc-700"
                       >Longitude<input
                         id="merchantLng"
                         type="number"
                         min="-180"
                         max="180"
                         step="any"
-                        class="admin-input mt-1.5"
+                        class="admin-input font-mono-tech mt-1.5"
                         required
-                        placeholder="107.6098"
+                        placeholder="110.4092"
                     /></label>
                   </div>
+
                   <div class="flex flex-wrap gap-2">
                     <button
                       id="currentLocationButton"
                       type="button"
-                      class="border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-lg px-3 py-2 font-bold"
+                      class="border border-[#134e4a]/25 bg-[#e6f2f1] hover:bg-[#d5eae8] text-[#134e4a] rounded-xl px-3 py-2 font-bold transition"
                     >
                       <i class="fa-solid fa-location-crosshairs mr-1"></i>Ambil
                       koordinat saya</button
                     ><button
                       id="parseMapsButton"
                       type="button"
-                      class="border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg px-3 py-2 font-bold"
+                      class="border border-[#d4cfc2] bg-[#faf9f5] hover:bg-[#f0eee6] text-zinc-700 rounded-xl px-3 py-2 font-bold transition"
                     >
                       <i class="fa-solid fa-arrow-down-long mr-1"></i>Ambil dari
                       link Maps
                     </button>
                   </div>
+
                   <p
-                    class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-[11px] leading-relaxed text-amber-900"
+                    class="rounded-xl bg-[#fdf1eb] border border-[#f2c8b3] p-3 text-[11px] leading-relaxed text-[#9a441e]"
                   >
-                    <i class="fa-solid fa-circle-info mr-1"></i>Untuk koordinat
-                    akurat, buka pin toko di Google Maps lalu salin pasangan
-                    angka pada URL (contoh <b>-6.9147, 107.6098</b>).
+                    <i class="fa-solid fa-circle-info text-[#c2592b] mr-1"></i
+                    >Untuk koordinat akurat, buka pin toko di Google Maps lalu
+                    salin pasangan angka pada URL (contoh
+                    <b class="font-mono-tech">-6.9822, 110.4092</b>).
                     Pendaftaran tanpa koordinat tidak dapat muncul pada hasil
                     GPS.
                   </p>
-                  <label class="block font-bold text-slate-700"
+
+                  <label class="block font-bold text-zinc-700"
                     >WhatsApp Business (format 628...)<input
                       id="merchantPhone"
                       type="tel"
                       inputmode="numeric"
                       pattern="628[0-9]{8,12}"
-                      class="admin-input mt-1.5"
+                      class="admin-input font-mono-tech mt-1.5"
                       required
                       placeholder="6281234567890"
                   /></label>
-                  <label class="block font-bold text-slate-700"
+
+                  <label class="block font-bold text-zinc-700"
                     >Spesialisasi Servis<select
                       id="merchantSpecialization"
                       class="admin-input mt-1.5"
@@ -565,11 +783,16 @@
                       <option value="Laptop / Notebook">
                         Laptop / Notebook
                       </option>
-                      <option value="Smartphone">Smartphone</option>
-                      <option value="PC / Komputer">PC / Komputer</option>
+                      <option value="Smartphone / Tablet">
+                        Smartphone / Tablet
+                      </option>
+                      <option value="Laptop & Smartphone (Keduanya)">
+                        Laptop &amp; Smartphone (Keduanya)
+                      </option>
                     </select></label
                   >
-                  <label class="block font-bold text-slate-700"
+
+                  <label class="block font-bold text-zinc-700"
                     >Status Verifikasi<select
                       id="merchantStatus"
                       class="admin-input mt-1.5"
@@ -578,16 +801,17 @@
                       <option>Verified</option>
                     </select></label
                   >
-                  <div class="flex gap-2 pt-1">
+
+                  <div class="flex gap-2 pt-2">
                     <button
                       type="submit"
-                      class="flex-1 rounded-lg bg-blue-700 hover:bg-blue-800 text-white py-2.5 font-bold"
+                      class="flex-1 rounded-xl bg-[#134e4a] hover:bg-[#0f3d3a] text-white py-3 font-semibold shadow-sm transition"
                     >
                       <i class="fa-solid fa-floppy-disk mr-1.5"></i>Simpan Mitra</button
                     ><button
                       id="cancelEditButton"
                       type="button"
-                      class="hidden border border-slate-200 hover:bg-slate-50 rounded-lg px-3 font-bold"
+                      class="hidden border border-[#d4cfc2] bg-[#faf9f5] hover:bg-[#f0eee6] text-zinc-700 rounded-xl px-3.5 font-semibold transition"
                     >
                       Batal
                     </button>
@@ -596,86 +820,116 @@
               </section>
             </section>
 
+            <!-- Simulasi GPS & Nota Garansi Digital -->
             <section class="grid xl:grid-cols-2 gap-5 items-start">
               <section
                 id="passports"
-                class="bg-white border border-slate-200 rounded-xl overflow-hidden"
+                class="rc-surface-card rounded-3xl overflow-hidden"
               >
-                <div class="px-4 sm:px-5 py-4 border-b border-slate-200">
-                  <h2 class="font-extrabold text-base">
-                    Simulasi Radius GPS 8 km
-                  </h2>
-                  <p class="text-[11px] text-slate-500 mt-1">
-                    Hanya mitra Verified, terurut dari jarak terdekat.
-                  </p>
+                <div
+                  class="px-5 sm:px-6 py-4 border-b border-[#e5e2d9] flex items-center gap-3"
+                >
+                  <div
+                    class="w-9 h-9 rounded-xl bg-[#e6f2f1] text-[#134e4a] flex items-center justify-center text-sm shrink-0"
+                  >
+                    <i class="fa-solid fa-location-crosshairs"></i>
+                  </div>
+                  <div>
+                    <h2 class="font-extrabold text-base text-zinc-900">
+                      Simulasi Radius GPS 8 km
+                    </h2>
+                    <p class="text-[11px] text-zinc-500 mt-0.5">
+                      Hanya mitra Verified, terurut otomatis dari jarak
+                      terdekat.
+                    </p>
+                  </div>
                 </div>
+
                 <form
                   id="radiusForm"
-                  class="p-4 sm:p-5 flex flex-wrap gap-2.5 items-end"
+                  class="p-5 sm:p-6 flex flex-wrap gap-2.5 items-end"
                 >
                   <label
-                    class="flex-1 min-w-32 text-[11px] font-bold text-slate-600"
+                    class="flex-1 min-w-32 text-[11px] font-bold text-zinc-700"
                     >Latitude<input
                       id="testLat"
                       type="number"
                       step="any"
-                      class="admin-input mt-1"
+                      class="admin-input font-mono-tech mt-1"
                       required
-                      placeholder="-6.9147" /></label
+                      placeholder="-6.9822" /></label
                   ><label
-                    class="flex-1 min-w-32 text-[11px] font-bold text-slate-600"
+                    class="flex-1 min-w-32 text-[11px] font-bold text-zinc-700"
                     >Longitude<input
                       id="testLng"
                       type="number"
                       step="any"
-                      class="admin-input mt-1"
+                      class="admin-input font-mono-tech mt-1"
                       required
-                      placeholder="107.6098" /></label
+                      placeholder="110.4092" /></label
                   ><button
-                    class="rounded-lg bg-slate-800 hover:bg-slate-900 text-white px-4 py-2.5 text-xs font-bold"
+                    class="rounded-xl bg-[#134e4a] hover:bg-[#0f3d3a] text-white px-4 py-2.5 text-xs font-semibold shadow-sm transition"
                   >
-                    <i class="fa-solid fa-location-dot mr-1"></i>Uji Radius
+                    <i
+                      class="fa-solid fa-location-dot mr-1.5 text-amber-300"
+                    ></i
+                    >Uji Radius
                   </button>
                 </form>
+
                 <div
                   id="radiusResults"
-                  class="px-4 sm:px-5 pb-5 text-xs text-slate-500"
+                  class="px-5 sm:px-6 pb-6 text-xs text-zinc-500"
                 >
-                  Masukkan titik GPS untuk melihat hasil uji.
+                  <div
+                    class="bg-[#faf9f5] border border-dashed border-[#d4cfc2] rounded-2xl p-4 text-center"
+                  >
+                    Masukkan titik GPS untuk melihat hasil uji jangkauan mitra.
+                  </div>
                 </div>
               </section>
-              <section
-                class="bg-white border border-slate-200 rounded-xl overflow-hidden"
-              >
+
+              <section class="rc-surface-card rounded-3xl overflow-hidden">
                 <div
-                  class="px-4 sm:px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2"
+                  class="px-5 sm:px-6 py-4 border-b border-[#e5e2d9] flex items-center justify-between gap-2"
                 >
-                  <div>
-                    <h2 class="font-extrabold text-base">
-                      Nota Garansi Digital
-                    </h2>
-                    <p class="text-[11px] text-slate-500 mt-1">
-                      Riwayat nota dan QR Passport yang tersimpan di browser
-                      ini.
-                    </p>
+                  <div class="flex items-center gap-3">
+                    <div
+                      class="w-9 h-9 rounded-xl bg-[#fdf1eb] text-[#c2592b] flex items-center justify-center text-sm shrink-0"
+                    >
+                      <i class="fa-solid fa-qrcode"></i>
+                    </div>
+                    <div>
+                      <h2 class="font-extrabold text-base text-zinc-900">
+                        Nota Garansi Digital
+                      </h2>
+                      <p class="text-[11px] text-zinc-500 mt-0.5">
+                        Riwayat nota dan QR Passport yang tersimpan di browser.
+                      </p>
+                    </div>
                   </div>
                   <span
                     id="passportCount"
-                    class="text-[11px] font-bold text-slate-500"
+                    class="font-mono-tech text-[11px] font-bold bg-[#faf9f5] border border-[#e5e2d9] px-2.5 py-1 rounded-lg text-zinc-600"
                   ></span>
                 </div>
+
                 <div
                   id="passportRows"
-                  class="p-4 sm:p-5 space-y-2.5 max-h-[390px] overflow-y-auto"
+                  class="p-5 sm:p-6 space-y-2.5 max-h-[390px] overflow-y-auto"
                 ></div>
               </section>
             </section>
+
+            <!-- Footer Admin -->
             <footer
-              class="pb-5 text-[11px] text-slate-400 flex flex-wrap justify-between gap-2"
+              class="pt-2 pb-6 border-t border-[#e5e2d9] text-[11px] text-zinc-500 flex flex-wrap items-center justify-between gap-2"
             >
-              <span>RepairConnect Admin • Penyimpanan browser lokal</span
-              ><a
-                class="font-semibold text-blue-700 hover:text-blue-900"
+              <span class="font-mono-tech"
+                >© 2026 RepairConnect Admin • Penyimpanan browser lokal</span
+              >
+              <a
+                class="font-bold text-[#134e4a] hover:text-[#0f3d3a] transition"
                 href="index.html"
                 ><i class="fa-solid fa-arrow-left mr-1"></i>Kembali ke halaman
                 utama</a
@@ -685,10 +939,12 @@
         </div>
       </main>
     </div>
+
     <div
       id="toast"
-      class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-lg bg-slate-900 text-white px-4 py-3 shadow-lg text-xs font-semibold"
+      class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl bg-[#134e4a] border border-white/10 text-white px-4 py-3 shadow-xl text-xs font-semibold"
     ></div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="backend-client.js"></script>
     <script src="data/merchantStore.js"></script>

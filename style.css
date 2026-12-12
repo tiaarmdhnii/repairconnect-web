@@ -1,66 +1,208 @@
 /* ============================================================
-   REPAIRCONNECT — CUSTOM CSS STYLES
+   REPAIRCONNECT — WARM EDITORIAL & PRECISION TECH UI SYSTEM
+   (Pure CSS Layer — Zero JS Logic Changes)
    ============================================================ */
 
-/* Import Google Font Inter */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap");
 
-/* Base Font Family */
+:root {
+  --rc-bg: #f6f5f0;
+  --rc-surface: #ffffff;
+  --rc-surface-muted: #f0eee6;
+  --rc-border: #e5e2d9;
+  --rc-border-strong: #d4cfc2;
+  --rc-primary: #134e4a; /* Deep Pine */
+  --rc-primary-hover: #0f3d3a;
+  --rc-primary-soft: #e6f2f1;
+  --rc-accent: #c2592b; /* Warm Terracotta */
+  --rc-accent-soft: #fdf1eb;
+  --rc-ink: #18181b;
+  --rc-ink-muted: #52525b;
+}
+
 body {
-  font-family: 'Inter', sans-serif;
-  background-color: #f8fafc;
-  color: #1e293b;
+  font-family: "DM Sans", sans-serif;
+  background-color: var(--rc-bg);
+  color: var(--rc-ink);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Custom Scrollbar Styling */
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* Pola latar halus pada Hero Section */
+.rc-hero-pattern {
+  background-color: var(--rc-bg);
+  background-image:
+    radial-gradient(at 88% 12%, rgba(19, 78, 74, 0.08) 0px, transparent 50%),
+    radial-gradient(at 12% 88%, rgba(194, 89, 43, 0.07) 0px, transparent 50%),
+    radial-gradient(#d6d2c4 0.85px, transparent 0.85px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    22px 22px;
+}
+
+/* Kartu permukaan berbingkai hangat */
+.rc-surface-card {
+  background: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  box-shadow:
+    0 1px 2px rgba(24, 24, 27, 0.03),
+    0 10px 28px -14px rgba(24, 24, 27, 0.09);
+}
+
+/* Input form seragam */
+.rc-field {
+  width: 100%;
+  background: #faf9f5;
+  border: 1px solid var(--rc-border-strong);
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.8rem;
+  color: var(--rc-ink);
+  outline: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
+}
+
+.rc-field:focus {
+  background: #ffffff;
+  border-color: var(--rc-primary);
+  box-shadow: 0 0 0 3px rgba(19, 78, 74, 0.14);
+}
+
+.rc-field:disabled {
+  background: #eceae2;
+  color: #8e8b82;
+  cursor: not-allowed;
+}
+
+/* Efek tiket / paspor digital dengan lekukan perforasi di sisi kiri-kanan */
+.rc-ticket-divider {
+  position: relative;
+  border-top: 2px dashed var(--rc-border-strong);
+  margin: 1rem 0;
+}
+
+.rc-ticket-divider::before,
+.rc-ticket-divider::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background-color: rgba(24, 24, 27, 0.72);
+}
+
+.rc-ticket-divider::before {
+  left: -30px;
+}
+
+.rc-ticket-divider::after {
+  right: -30px;
+}
+
+/* ============================================================
+   PENYELARASAN OTOMATIS KOMPONEN DINAMIS DARI JS
+   (Menyesuaikan warna elemen yang dirender JS tanpa edit JS)
+   ============================================================ */
+
+/* Kartu tempat servis & slot foto */
+#shopsContainer > div,
+#merchantRequests > div {
+  background-color: #ffffff !important;
+  border-color: var(--rc-border) !important;
+  border-radius: 1.25rem !important;
+}
+
+/* Tombol aksi biru bawaan di elemen dinamis menjadi Deep Pine */
+#shopsContainer .bg-blue-600,
+#shopMoreBox .bg-blue-600,
+#resPossibilities .bg-blue-600,
+#merchantDashboardView .bg-blue-600,
+#passportHistory .bg-blue-600 {
+  background-color: var(--rc-primary) !important;
+}
+
+#shopsContainer .hover\:bg-blue-700:hover,
+#shopMoreBox .hover\:bg-blue-700:hover,
+#merchantDashboardView .hover\:bg-blue-700:hover {
+  background-color: var(--rc-primary-hover) !important;
+}
+
+/* Badge & teks aksen biru bawaan di elemen dinamis */
+#shopsContainer .bg-blue-50,
+#photoSlots .bg-blue-50,
+#passportHistory .bg-blue-50,
+#merchantRequests .bg-blue-50 {
+  background-color: var(--rc-primary-soft) !important;
+}
+
+#shopsContainer .text-blue-600,
+#shopsContainer .text-blue-700,
+#photoSlots .text-blue-600,
+#passportHistory .text-blue-700,
+#merchantRequests .text-blue-700,
+nav a.text-blue-600 {
+  color: var(--rc-primary) !important;
+}
+
+nav a.bg-blue-50 {
+  background-color: var(--rc-primary-soft) !important;
+}
+
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: var(--rc-bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
+  background: #cbc6b8;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #a8a293;
 }
 
-/* Animation Smooth Transisi untuk Modal Pop-up */
+/* Modal & QR Canvas */
 .animate-in {
-  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: scale(0.95);
+    transform: translateY(6px) scale(0.97);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translateY(0) scale(1);
   }
 }
 
-/* Transisi Hover Elemen Kartu */
-.transition-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.transition-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
-}
-
-/* Penyesuaian Tampilan Kanvas QR Code agar Presisi di Tengah */
-#qrcodeCanvas canvas, 
+#qrcodeCanvas canvas,
 #qrcodeCanvas img {
   display: block;
   margin: 0 auto;
-  border-radius: 8px;
+  border-radius: 10px;
 }

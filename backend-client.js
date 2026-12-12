@@ -1,5 +1,5 @@
 // =====================================================================
-// KONEKSI BACKEND SUPABASE (Alur Mitra: Daftar WA+PIN -> Admin Verify -> Login)
+// KONEKSI BACKEND SUPABASE (Alur Mitra: Daftar Email+WA+PIN -> Admin Verify -> Login & Reset PIN)
 // =====================================================================
 const SUPABASE_URL = "https://uawqcgqqteudwuknhxbq.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_aP3xQw0idt0iJXarVQREuA_pFrfVv7R";
@@ -21,7 +21,16 @@ window.RCBackend = {
   // 1. Pendaftaran Mitra Baru (Status awal: Pending)
   async registerMerchant(payload) {
     const cleanPhone = normalizePhone62(payload.phone);
-    if (cleanPhone.length < 10) throw new Error("Nomor WhatsApp tidak valid.");
+    const cleanEmail = String(payload.email || "")
+      .trim()
+      .toLowerCase();
+
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      throw new Error("Masukkan alamat email aktif yang valid.");
+    }
+    if (cleanPhone.length < 10) {
+      throw new Error("Nomor WhatsApp tidak valid.");
+    }
     if (!payload.loginPin || payload.loginPin.length < 4) {
       throw new Error("Buat PIN login minimal 4–6 angka.");
     }
@@ -31,8 +40,10 @@ window.RCBackend = {
       .insert([
         {
           name: payload.name.trim(),
+          email: cleanEmail,
           address: payload.address || "",
           city: payload.city || "Semarang",
+          maps_url: payload.mapsUrl || null,
           lat: payload.lat || null,
           lng: payload.lng || null,
           phone: cleanPhone,
@@ -45,24 +56,51 @@ window.RCBackend = {
       .single();
 
     if (error) {
-      if (error.code === "23505")
-        throw new Error("Nomor WhatsApp ini sudah terdaftar sebagai mitra.");
+      if (error.code === "23505") {
+        throw new Error(
+          "Email atau Nomor WhatsApp ini sudah terdaftar sebagai mitra.",
+        );
+      }
       throw error;
     }
     return data;
   },
 
-  // 2. Login Mitra (Cek Nomor WA + PIN + Status Verified dari Admin)
-  async loginMerchant(rawPhone, pin) {
-    const cleanPhone = normalizePhone62(rawPhone);
-    const { data: merchant, error } = await sb
-      .from("merchants")
-      .select("*")
-      .eq("phone", cleanPhone)
-      .single();
+  // 2. Login Mitra (Bisa pakai Email ATAU Nomor WA + PIN)
+  async loginMerchant(rawIdentifier, pin) {
+    const identifier = String(rawIdentifier || "").trim();
+    if (!identifier) {
+      throw new Error("Masukkan Email atau Nomor WhatsApp terdaftar.");
+    }
 
-    if (error || !merchant) {
-      throw new Error("Nomor WhatsApp belum terdaftar sebagai mitra.");
+    const isEmail = identifier.includes("@");
+    let query = sb.from("merchants").select("*");
+
+    if (isEmail) {
+      query = query.ilike("email", identifier.toLowerCase());
+    } else {
+      const cleanPhone = normalizePhone62(identifier);
+      query = query.eq("phone", cleanPhone);
+    }
+
+    const { data: rows, error } = await query.order("created_at", {
+      ascending: false,
+    });
+
+    if (error) {
+      throw new Error("Gagal memeriksa akun mitra: " + error.message);
+    }
+
+    const list = Array.isArray(rows) ? rows : [];
+    const merchant =
+      list.find((m) => m.status === "Verified") || list[0] || null;
+
+    if (!merchant) {
+      throw new Error(
+        isEmail
+          ? "Email belum terdaftar sebagai akun mitra."
+          : "Nomor WhatsApp belum terdaftar sebagai mitra.",
+      );
     }
     if (merchant.login_pin !== String(pin).trim()) {
       throw new Error("PIN login mitra salah.");
@@ -75,6 +113,77 @@ window.RCBackend = {
 
     sessionStorage.setItem("rc_active_merchant", JSON.stringify(merchant));
     return merchant;
+  },
+
+  // 2b. Kirim Kode Verifikasi Reset PIN ke Email Mitra
+  async sendMerchantResetOtp(rawEmail) {
+    const cleanEmail = String(rawEmail || "")
+      .trim()
+      .toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      throw new Error("Masukkan alamat email yang valid.");
+    }
+
+    const { data: merchant, error } = await sb
+      .from("merchants")
+      .select("id, name, email")
+      .ilike("email", cleanEmail)
+      .maybeSingle();
+
+    if (error || !merchant) {
+      throw new Error(
+        "Email tersebut belum terdaftar pada akun mitra mana pun.",
+      );
+    }
+
+    const { error: otpError } = await sb.auth.signInWithOtp({
+      email: cleanEmail,
+      options: { shouldCreateUser: true },
+    });
+
+    if (otpError) {
+      throw new Error("Gagal mengirim kode ke email: " + otpError.message);
+    }
+
+    return merchant;
+  },
+
+  // 2c. Verifikasi Kode OTP Email & Simpan PIN Baru
+  async resetMerchantPinWithOtp(rawEmail, otpCode, newPin) {
+    const cleanEmail = String(rawEmail || "")
+      .trim()
+      .toLowerCase();
+    const cleanOtp = String(otpCode || "").trim();
+    const cleanNewPin = String(newPin || "").trim();
+
+    if (cleanOtp.length < 6) {
+      throw new Error("Masukkan 6 digit kode verifikasi dari email Anda.");
+    }
+    if (!/^\d{4,6}$/.test(cleanNewPin)) {
+      throw new Error("PIN baru harus berupa 4–6 digit angka.");
+    }
+
+    const { error: verifyError } = await sb.auth.verifyOtp({
+      email: cleanEmail,
+      token: cleanOtp,
+      type: "email",
+    });
+
+    if (verifyError) {
+      throw new Error("Kode verifikasi salah atau sudah kedaluwarsa.");
+    }
+
+    const { error: updateError } = await sb
+      .from("merchants")
+      .update({ login_pin: cleanNewPin })
+      .ilike("email", cleanEmail);
+
+    // Bersihkan sesi auth sementara agar tidak bentrok dengan sesi pelanggan
+    await sb.auth.signOut();
+
+    if (updateError) {
+      throw new Error("Gagal memperbarui PIN baru: " + updateError.message);
+    }
   },
 
   getActiveMerchant() {
@@ -107,6 +216,35 @@ window.RCBackend = {
     if (error) throw error;
   },
 
+  async updateMerchantByAdmin(merchantId, updates) {
+    const payload = { ...updates };
+    if (payload.lat !== undefined) {
+      payload.lat =
+        payload.lat !== "" && payload.lat !== null ? Number(payload.lat) : null;
+    }
+    if (payload.lng !== undefined) {
+      payload.lng =
+        payload.lng !== "" && payload.lng !== null ? Number(payload.lng) : null;
+    }
+    const { error } = await sb
+      .from("merchants")
+      .update(payload)
+      .eq("id", merchantId);
+    if (error) throw error;
+  },
+
+  async deleteMerchantByAdmin(merchantId) {
+    const isUuid =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        String(merchantId || ""),
+      );
+    if (!isUuid) return;
+    await sb.from("merchant_leads").delete().eq("merchant_id", merchantId);
+    await sb.from("warranty_passes").delete().eq("merchant_id", merchantId);
+    const { error } = await sb.from("merchants").delete().eq("id", merchantId);
+    if (error) throw error;
+  },
+
   // 4. Pelacakan Klik WA Pelanggan & Statistik Dashboard Mitra
   async getVerifiedMerchants() {
     const { data } = await sb
@@ -119,22 +257,31 @@ window.RCBackend = {
   async recordWhatsAppClick({
     merchantId,
     customerName,
+    customerPhone,
     deviceInfo,
     damageEstimate,
   }) {
     if (!merchantId) return;
-    await sb.from("merchant_leads").insert([
-      {
-        merchant_id: merchantId,
-        customer_name: customerName || "Calon Pelanggan Web",
-        device_info: deviceInfo || "-",
-        damage_estimate: damageEstimate || "-",
-        status: "Klik WA",
-      },
-    ]);
+    const cleanPhone = customerPhone ? normalizePhone62(customerPhone) : null;
+    const baseRow = {
+      merchant_id: merchantId,
+      customer_name: customerName || "Calon Pelanggan Web",
+      device_info: deviceInfo || "-",
+      damage_estimate: damageEstimate || "-",
+      status: "Klik WA",
+    };
+
+    const { error } = await sb
+      .from("merchant_leads")
+      .insert([{ ...baseRow, customer_phone: cleanPhone }]);
+
+    if (error && /customer_phone/i.test(error.message || "")) {
+      await sb.from("merchant_leads").insert([baseRow]);
+    }
   },
 
   async getMerchantDashboardData(merchantId) {
+    if (!merchantId) return { leads: [], warranties: [] };
     const [leadsRes, qrRes] = await Promise.all([
       sb
         .from("merchant_leads")
@@ -151,29 +298,94 @@ window.RCBackend = {
   },
 
   async confirmCustomerArrivalAndIssueQR(payload) {
+    let leadPhone = payload.customerPhone
+      ? normalizePhone62(payload.customerPhone)
+      : null;
+
     if (payload.leadId) {
-      await sb
+      const { data: leadRow } = await sb
         .from("merchant_leads")
         .update({ status: "Sudah Datang" })
-        .eq("id", payload.leadId);
+        .eq("id", payload.leadId)
+        .select()
+        .maybeSingle();
+      if (!leadPhone && leadRow?.customer_phone) {
+        leadPhone = normalizePhone62(leadRow.customer_phone);
+      }
     }
+
     const qrCodeId = `RC-QR-${Date.now().toString(36).toUpperCase()}`;
-    const { data, error } = await sb
+    const baseInsert = {
+      qr_code_id: qrCodeId,
+      merchant_id: payload.merchantId,
+      customer_name: payload.customerName,
+      device_model: payload.deviceModel,
+      repair_detail: payload.repairDetail,
+      warranty_months: Number(payload.warrantyMonths) || 1,
+      total_cost: Number(payload.totalCost) || 0,
+    };
+
+    let { data, error } = await sb
       .from("warranty_passes")
-      .insert([
-        {
-          qr_code_id: qrCodeId,
-          merchant_id: payload.merchantId,
-          customer_name: payload.customerName,
-          device_model: payload.deviceModel,
-          repair_detail: payload.repairDetail,
-          warranty_months: Number(payload.warrantyMonths) || 1,
-          total_cost: Number(payload.totalCost) || 0,
-        },
-      ])
+      .insert([{ ...baseInsert, customer_phone: leadPhone }])
       .select()
       .single();
+
+    if (error && /customer_phone/i.test(error.message || "")) {
+      const retry = await sb
+        .from("warranty_passes")
+        .insert([baseInsert])
+        .select()
+        .single();
+      data = retry.data;
+      error = retry.error;
+    }
+
     if (error) throw error;
+    return data;
+  },
+
+  // 5. Ambil Sertifikat Garansi QR untuk Dashboard Pelanggan & Scan QR
+  async getCustomerWarrantyPasses({ phone, name }) {
+    const cleanPhone = phone ? normalizePhone62(phone) : "";
+    const cleanName = String(name || "").trim();
+    if (!cleanPhone && !cleanName) return [];
+
+    let rows = [];
+    if (cleanPhone) {
+      const resByPhone = await sb
+        .from("warranty_passes")
+        .select("*, merchants(name)")
+        .eq("customer_phone", cleanPhone)
+        .order("created_at", { ascending: false });
+      if (!resByPhone.error && Array.isArray(resByPhone.data)) {
+        rows = resByPhone.data;
+      }
+    }
+
+    if (!rows.length && cleanName && cleanName.toLowerCase() !== "tamu") {
+      const resByName = await sb
+        .from("warranty_passes")
+        .select("*, merchants(name)")
+        .ilike("customer_name", cleanName)
+        .order("created_at", { ascending: false });
+      if (!resByName.error && Array.isArray(resByName.data)) {
+        rows = resByName.data;
+      }
+    }
+
+    return rows;
+  },
+
+  async getWarrantyPassByCode(qrCodeId) {
+    const code = String(qrCodeId || "").trim();
+    if (!code) return null;
+    const { data, error } = await sb
+      .from("warranty_passes")
+      .select("*, merchants(name)")
+      .eq("qr_code_id", code)
+      .maybeSingle();
+    if (error) return null;
     return data;
   },
 };

@@ -14,199 +14,314 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
       rel="stylesheet"
     />
-    <!-- Google Fonts: Inter -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
     <!-- QRCode JS Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <link rel="stylesheet" href="style.css" />
     <style>
-      /* REVISI: gaya field seragam + keadaan terkunci (disabled) */
-      .rc-field {
-        width: 100%;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 0.75rem;
-        padding: 0.625rem 0.75rem;
-        font-size: 0.75rem;
-        outline: none;
-        transition:
-          border-color 0.15s,
-          box-shadow 0.15s;
-      }
-      .rc-field:focus {
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
-      }
-      .rc-field:disabled {
-        background: #e2e8f0;
-        color: #94a3b8;
-        cursor: not-allowed;
-      }
-      .rc-nav-active {
-        background: #eff6ff !important;
-        color: #2563eb !important;
-      }
       section[id] {
         scroll-margin-top: 5.5rem;
       }
     </style>
   </head>
   <body
-    class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-500 selection:text-white"
+    class="bg-[#f6f5f0] text-zinc-900 antialiased selection:bg-[#134e4a] selection:text-white"
   >
     <!-- ========================================== -->
     <!-- 1. HALAMAN DEPAN (GUEST / BEFORE LOGIN)   -->
     <!-- ========================================== -->
     <div id="guestLandingView">
-      <!-- Navbar Publik (dirapikan: tombol lebih kecil & diberi jarak) -->
+      <!-- Navbar Publik -->
       <header
-        class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40"
+        class="bg-[#f6f5f0]/95 backdrop-blur-md border-b border-[#e5e2d9] sticky top-0 z-40"
       >
+        <!-- Baris Utama (Logo + Menu Desktop + Tombol Aksi) -->
         <div
-          class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2"
+          class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2"
         >
           <!-- Logo -->
           <div
-            class="flex items-center gap-2 cursor-pointer shrink-0"
+            class="flex items-center gap-2 sm:gap-2.5 cursor-pointer shrink-0"
             onclick="window.scrollTo(0, 0)"
           >
             <div
-              class="bg-blue-600 text-white w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center font-black text-xs sm:text-base shadow-md shadow-blue-500/20 shrink-0"
+              class="bg-[#134e4a] text-white w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shadow-sm shrink-0 relative overflow-hidden"
             >
-              RC
+              <i class="fa-solid fa-screwdriver-wrench text-xs sm:text-sm"></i>
+              <span
+                class="absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full bg-[#e07a47]"
+              ></span>
             </div>
             <div>
               <span
-                class="font-extrabold text-sm sm:text-lg tracking-tight text-slate-900 block leading-none"
+                class="font-display font-extrabold text-sm sm:text-lg tracking-tight text-zinc-900 block leading-none"
                 >RepairConnect</span
               >
               <span
-                class="text-[8px] sm:text-[10px] text-blue-600 font-semibold tracking-wider uppercase block mt-0.5"
-                >Smart Electronics Service</span
+                class="font-mono-tech text-[8px] sm:text-[10px] text-[#134e4a] font-semibold tracking-wider uppercase block mt-0.5"
+                >Transparent Care OS</span
               >
             </div>
           </div>
 
-          <!-- Menu Navigasi (1 baris, geser di HP & rata tengah di laptop) -->
+          <!-- Menu Navigasi (Desktop) -->
           <nav
-            class="flex items-center gap-3 sm:gap-6 text-[11px] sm:text-xs font-semibold text-slate-600 overflow-x-auto no-scrollbar whitespace-nowrap px-1"
+            class="hidden md:flex items-center gap-7 text-xs font-semibold text-zinc-600"
           >
-            <a href="#keunggulan" class="hover:text-blue-600 transition"
+            <a href="#keunggulan" class="hover:text-[#134e4a] transition"
               >Keunggulan</a
             >
-            <a href="#cara-kerja" class="hover:text-blue-600 transition"
+            <a href="#cara-kerja" class="hover:text-[#134e4a] transition"
               >Cara Kerja</a
             >
-            <a href="#ulasan" class="hover:text-blue-600 transition"
+            <a href="#ulasan" class="hover:text-[#134e4a] transition"
               >Testimonial</a
             >
           </nav>
 
-          <!-- Tombol aksi -->
+          <!-- Tombol Aksi -->
           <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               onclick="openMerchantAuthModal()"
-              class="flex items-center gap-1 text-amber-700 hover:text-amber-800 font-semibold text-[10px] sm:text-xs bg-amber-50 border border-amber-200 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl transition whitespace-nowrap"
+              class="flex items-center gap-1.5 text-[#9a441e] hover:bg-[#fae5da] font-semibold text-[11px] sm:text-xs bg-[#fdf1eb] border border-[#f2c8b3] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl transition whitespace-nowrap"
             >
               <i class="fa-solid fa-store"></i>
               <span>Mitra</span>
             </button>
             <button
               onclick="openAuthModal()"
-              class="bg-blue-600 hover:bg-blue-700 text-white text-[10px] sm:text-xs font-semibold px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl transition shadow-sm flex items-center gap-1 whitespace-nowrap"
+              class="bg-[#134e4a] hover:bg-[#0f3d3a] text-white text-[11px] sm:text-xs font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl transition shadow-sm flex items-center gap-1.5 whitespace-nowrap"
             >
               <i class="fa-solid fa-right-to-bracket"></i>
               <span>Masuk</span>
             </button>
           </div>
         </div>
+
+        <!-- Sub-Navbar Navigasi (Khusus Mobile — Utuh Tanpa Geser) -->
+        <nav
+          class="md:hidden grid grid-cols-3 border-t border-[#e5e2d9]/80 bg-[#faf9f5]/90 text-[11px] font-semibold text-zinc-600"
+        >
+          <a
+            href="#keunggulan"
+            class="py-2 text-center hover:text-[#134e4a] active:bg-[#e6f2f1] transition"
+            >Keunggulan</a
+          >
+          <a
+            href="#cara-kerja"
+            class="py-2 text-center border-x border-[#e5e2d9]/60 hover:text-[#134e4a] active:bg-[#e6f2f1] transition"
+            >Cara Kerja</a
+          >
+          <a
+            href="#ulasan"
+            class="py-2 text-center hover:text-[#134e4a] active:bg-[#e6f2f1] transition"
+            >Testimonial</a
+          >
+        </nav>
       </header>
 
-      <!-- Hero Section -->
-      <section
-        class="relative overflow-hidden py-14 sm:py-20 bg-gradient-to-b from-blue-50/70 to-slate-50"
-      >
+      <!-- Hero Section (Asymmetric Editorial Layout) -->
+      <section class="relative overflow-hidden py-12 sm:py-20 rc-hero-pattern">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div class="text-center max-w-3xl mx-auto">
-            <span
-              class="inline-flex items-center gap-2 bg-blue-100/80 text-blue-700 text-[11px] font-bold px-3.5 py-1.5 rounded-full uppercase tracking-wider mb-5 border border-blue-200"
-            >
-              <i class="fa-solid fa-sparkles text-blue-600"></i> Platform
-              Multimodal AI & Predictive Care
-            </span>
-
-            <h1
-              class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-[1.15]"
-            >
-              Servis Laptop & HP Tanpa Khawatir Dibohongi
-            </h1>
-
-            <p
-              class="text-slate-600 text-sm sm:text-base mt-5 leading-relaxed max-w-2xl mx-auto"
-            >
-              Dapatkan estimasi biaya & transparansi harga secara instan
-              menggunakan
-              <strong class="text-slate-900 font-semibold"
-                >Multimodal AI (Teks & Foto)</strong
-              >, pantau
-              <strong class="text-slate-900 font-semibold"
-                >Device Health Score</strong
-              >, serta klaim garansi digital QR Code.
-            </p>
-
-            <!-- CTA Buttons -->
-            <div
-              class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3"
-            >
-              <button
-                onclick="openAuthModal()"
-                class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl shadow-lg shadow-blue-600/20 transition flex items-center justify-center gap-2 text-sm"
+          <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <!-- Kolom Kiri: Copywriting & CTA -->
+            <div class="lg:col-span-7 text-left space-y-6">
+              <div
+                class="inline-flex items-center gap-2 bg-white text-[#134e4a] text-[11px] font-bold px-3.5 py-1.5 rounded-full uppercase tracking-wider border border-[#d4cfc2] shadow-xs"
               >
-                <i class="fa-solid fa-comments"></i>
-                <span>Mulai Konsultasi Online</span>
-              </button>
+                <span class="w-2 h-2 rounded-full bg-[#c2592b]"></span>
+                Multimodal AI &amp; Digital Warranty Pass
+              </div>
 
-              <button
-                onclick="enterGuestMode()"
-                class="w-full sm:w-auto bg-white hover:bg-slate-100 text-slate-700 font-semibold px-6 py-3 rounded-xl border border-slate-200 transition text-center text-sm shadow-sm"
+              <h1
+                class="font-display text-3xl sm:text-5xl font-extrabold text-zinc-900 tracking-tight leading-[1.12]"
               >
-                Coba Tanpa Login
-              </button>
+                Servis Laptop &amp; HP
+                <span
+                  class="text-[#134e4a] underline decoration-[#e07a47]/60 decoration-4 underline-offset-4"
+                  >Terukur &amp; Transparan</span
+                >
+                Sebelum ke Bengkel.
+              </h1>
 
-              <a
-                href="#cara-kerja"
-                class="w-full sm:w-auto text-slate-500 hover:text-blue-600 font-semibold px-4 py-3 text-center text-sm"
+              <p
+                class="text-zinc-600 text-sm sm:text-base leading-relaxed max-w-xl"
               >
-                Pelajari Cara Kerja
-              </a>
+                Cek rincian komponen rusak dan estimasi biaya terpisah (jasa +
+                sparepart) lewat
+                <strong class="text-zinc-900 font-semibold"
+                  >Multimodal AI (Teks &amp; Foto)</strong
+                >, temukan bengkel terkurasi dalam radius 8 km, dan simpan nota
+                garansi resmi dalam bentuk
+                <strong class="text-zinc-900 font-semibold">QR Passport</strong
+                >.
+              </p>
+
+              <!-- CTA Buttons -->
+              <div
+                class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1"
+              >
+                <button
+                  onclick="openAuthModal()"
+                  class="bg-[#134e4a] hover:bg-[#0f3d3a] text-white font-semibold px-6 py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm"
+                >
+                  <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
+                  <span>Mulai Diagnosa AI</span>
+                </button>
+
+                <button
+                  onclick="enterGuestMode()"
+                  class="bg-white hover:bg-[#faf9f5] text-zinc-800 font-semibold px-6 py-3.5 rounded-xl border border-[#d4cfc2] transition text-center text-sm shadow-xs"
+                >
+                  Coba Tanpa Login
+                </button>
+
+                <a
+                  href="#cara-kerja"
+                  class="text-zinc-600 hover:text-[#134e4a] font-semibold px-3 py-3 text-center text-sm transition"
+                >
+                  Alur Kerja &rarr;
+                </a>
+              </div>
+
+              <!-- Quick Stats -->
+              <div
+                class="pt-6 border-t border-[#e5e2d9] grid grid-cols-2 sm:grid-cols-4 gap-4"
+              >
+                <div>
+                  <p
+                    class="font-mono-tech text-lg sm:text-xl font-bold text-zinc-900"
+                  >
+                    100%
+                  </p>
+                  <p class="text-[11px] text-zinc-500 mt-0.5">
+                    Rincian Part &amp; Jasa
+                  </p>
+                </div>
+                <div>
+                  <p
+                    class="font-mono-tech text-lg sm:text-xl font-bold text-zinc-900"
+                  >
+                    &lt; 2 mnt
+                  </p>
+                  <p class="text-[11px] text-zinc-500 mt-0.5">
+                    Estimasi Awal AI
+                  </p>
+                </div>
+                <div>
+                  <p
+                    class="font-mono-tech text-lg sm:text-xl font-bold text-zinc-900"
+                  >
+                    8.0 km
+                  </p>
+                  <p class="text-[11px] text-zinc-500 mt-0.5">
+                    Radius Mitra GPS
+                  </p>
+                </div>
+                <div>
+                  <p
+                    class="font-mono-tech text-lg sm:text-xl font-bold text-[#134e4a]"
+                  >
+                    RC-PASS
+                  </p>
+                  <p class="text-[11px] text-zinc-500 mt-0.5">
+                    Sertifikat Garansi QR
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <!-- Quick Stats -->
-            <div
-              class="mt-10 pt-8 border-t border-slate-200/80 grid grid-cols-2 md:grid-cols-4 gap-4 text-center"
-            >
-              <div class="p-3">
-                <p class="text-xl font-extrabold text-slate-900">100%</p>
-                <p class="text-xs text-slate-500 mt-0.5">Estimasi Transparan</p>
-              </div>
-              <div class="p-3">
-                <p class="text-xl font-extrabold text-slate-900">
-                  &lt; 2 Menit
-                </p>
-                <p class="text-xs text-slate-500 mt-0.5">Hasil AI Diagnosa</p>
-              </div>
-              <div class="p-3">
-                <p class="text-xl font-extrabold text-slate-900">GPS Match</p>
-                <p class="text-xs text-slate-500 mt-0.5">Teknisi Terdekat</p>
-              </div>
-              <div class="p-3">
-                <p class="text-xl font-extrabold text-slate-900">
-                  Digital Pass
-                </p>
-                <p class="text-xs text-slate-500 mt-0.5">Garansi QR Code</p>
+            <!-- Kolom Kanan: Kartu Pratinjau Produk -->
+            <div class="lg:col-span-5">
+              <div
+                class="rc-surface-card rounded-3xl p-5 sm:p-6 space-y-4 relative"
+              >
+                <div
+                  class="flex items-center justify-between border-b border-[#e5e2d9] pb-3.5"
+                >
+                  <div class="flex items-center gap-2.5">
+                    <span
+                      class="w-2.5 h-2.5 rounded-full bg-emerald-600"
+                    ></span>
+                    <span
+                      class="font-mono-tech text-[11px] font-bold text-zinc-700 uppercase"
+                      >DIAGNOSTIC &amp; PASSPORT PREVIEW</span
+                    >
+                  </div>
+                  <span
+                    class="font-mono-tech text-[10px] bg-[#e6f2f1] text-[#134e4a] font-bold px-2.5 py-1 rounded-md"
+                    >VERIFIED</span
+                  >
+                </div>
+
+                <!-- Simulasi Breakdown AI -->
+                <div
+                  class="bg-[#faf9f5] rounded-2xl p-4 border border-[#e5e2d9] space-y-3"
+                >
+                  <div class="flex justify-between items-start gap-2">
+                    <div>
+                      <p
+                        class="text-[10px] font-bold uppercase tracking-wider text-zinc-400"
+                      >
+                        Indikasi Komponen
+                      </p>
+                      <p class="font-bold text-sm text-zinc-900 mt-0.5">
+                        Modul Layar LCD / Flexible Display
+                      </p>
+                    </div>
+                    <span
+                      class="font-mono-tech text-[11px] font-bold text-[#134e4a] bg-white border border-[#e5e2d9] px-2 py-0.5 rounded-lg"
+                      >92% Match</span
+                    >
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <div
+                      class="bg-white p-2.5 rounded-xl border border-[#e5e2d9]"
+                    >
+                      <span class="text-[10px] text-zinc-500 block"
+                        >Est. Suku Cadang</span
+                      >
+                      <span
+                        class="font-mono-tech text-xs font-bold text-zinc-900"
+                        >Rp320rb – 650rb</span
+                      >
+                    </div>
+                    <div
+                      class="bg-white p-2.5 rounded-xl border border-[#e5e2d9]"
+                    >
+                      <span class="text-[10px] text-zinc-500 block"
+                        >Est. Jasa Teknisi</span
+                      >
+                      <span
+                        class="font-mono-tech text-xs font-bold text-[#c2592b]"
+                        >Rp80rb – 130rb</span
+                      >
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Simulasi Digital Warranty Pass -->
+                <div
+                  class="bg-[#134e4a] text-white rounded-2xl p-4 flex items-center justify-between gap-3"
+                >
+                  <div class="space-y-1">
+                    <span
+                      class="font-mono-tech text-[10px] text-emerald-200 uppercase tracking-wider block"
+                      >ID: RC-PASS-17241IP</span
+                    >
+                    <p class="font-bold text-sm">
+                      Garansi Digital Aktif • 30 Hari
+                    </p>
+                    <p class="text-[11px] text-teal-100/80">
+                      Tersimpan rapi bersama foto bukti nota fisik
+                    </p>
+                  </div>
+                  <div
+                    class="w-12 h-12 rounded-xl bg-white text-[#134e4a] flex items-center justify-center text-2xl shrink-0"
+                  >
+                    <i class="fa-solid fa-qrcode"></i>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -216,86 +331,92 @@
       <!-- Section Keunggulan -->
       <section
         id="keunggulan"
-        class="py-16 sm:py-20 bg-white border-y border-slate-200/80"
+        class="py-16 sm:py-20 bg-white border-y border-[#e5e2d9]"
       >
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center max-w-2xl mx-auto mb-12">
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          <div class="max-w-2xl mb-12">
+            <span
+              class="font-mono-tech text-xs font-bold text-[#c2592b] uppercase tracking-widest"
+              >01 // SOLUSI TERINTEGRASI</span
+            >
+            <h2
+              class="text-2xl sm:text-3xl font-extrabold text-zinc-900 mt-1.5"
+            >
               Mengapa Memilih RepairConnect?
             </h2>
-            <p class="text-slate-500 text-sm sm:text-base mt-2">
-              Kami menyelesaikan masalah klasik yang sering dialami pengguna
-              saat membawa perangkat ke tempat servis biasa.
+            <p class="text-zinc-600 text-sm sm:text-base mt-2">
+              Dirancang untuk menghilangkan ketidakpastian harga, jarak bengkel,
+              dan risiko hilangnya nota garansi fisik.
             </p>
           </div>
 
           <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             <div
-              class="bg-slate-50 p-6 rounded-2xl border border-slate-200/80 hover:shadow-lg hover:-translate-y-1 transition duration-300"
+              class="bg-[#faf9f5] p-6 rounded-2xl border border-[#e5e2d9] hover:border-[#134e4a]/40 hover:shadow-md transition duration-300"
             >
               <div
-                class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-xl mb-5"
+                class="w-11 h-11 bg-[#e6f2f1] text-[#134e4a] rounded-xl flex items-center justify-center text-lg mb-5"
               >
                 <i class="fa-solid fa-brain"></i>
               </div>
-              <h3 class="font-bold text-slate-900 text-lg mb-2">
+              <h3 class="font-bold text-zinc-900 text-base mb-2">
                 Multimodal AI Vision
               </h3>
-              <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                Analisis awal kendala perangkatmu via teks & bukti foto fisik.
-                Dapatkan perkiraan suku cadang yang bermasalah secara cepat.
+              <p class="text-zinc-600 text-xs sm:text-sm leading-relaxed">
+                Analisis gejala via teks dan foto fisik perangkat. Dapatkan
+                pemisahan estimasi harga suku cadang dan ongkos jasa teknisi.
               </p>
             </div>
 
             <div
-              class="bg-slate-50 p-6 rounded-2xl border border-slate-200/80 hover:shadow-lg hover:-translate-y-1 transition duration-300"
+              class="bg-[#faf9f5] p-6 rounded-2xl border border-[#e5e2d9] hover:border-[#134e4a]/40 hover:shadow-md transition duration-300"
             >
               <div
-                class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-xl mb-5"
+                class="w-11 h-11 bg-[#e6f2f1] text-[#134e4a] rounded-xl flex items-center justify-center text-lg mb-5"
               >
                 <i class="fa-solid fa-location-crosshairs"></i>
               </div>
-              <h3 class="font-bold text-slate-900 text-lg mb-2">
+              <h3 class="font-bold text-zinc-900 text-base mb-2">
                 Geolocation Matching
               </h3>
-              <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                Sistem secara otomatis memetakan dan merekomendasikan tempat
-                servis mitra terpercaya yang paling dekat dengan koordinat
-                GPS-mu.
+              <p class="text-zinc-600 text-xs sm:text-sm leading-relaxed">
+                Menyaring bengkel mitra terverifikasi maupun layanan servis
+                terdekat dalam radius 8 km dari titik GPS Anda.
               </p>
             </div>
 
             <div
-              class="bg-slate-50 p-6 rounded-2xl border border-slate-200/80 hover:shadow-lg hover:-translate-y-1 transition duration-300"
+              class="bg-[#faf9f5] p-6 rounded-2xl border border-[#e5e2d9] hover:border-[#134e4a]/40 hover:shadow-md transition duration-300"
             >
               <div
-                class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-xl mb-5"
+                class="w-11 h-11 bg-[#e6f2f1] text-[#134e4a] rounded-xl flex items-center justify-center text-lg mb-5"
               >
                 <i class="fa-brands fa-whatsapp"></i>
               </div>
-              <h3 class="font-bold text-slate-900 text-lg mb-2">
+              <h3 class="font-bold text-zinc-900 text-base mb-2">
                 Smart WA Concierge
               </h3>
-              <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                Format konsultasi langsung terangkum rapi. Kirim detail
-                kerusakan dan hasil estimasi AI ke WA teknisi dalam 1-klik.
+              <p class="text-zinc-600 text-xs sm:text-sm leading-relaxed">
+                Ringkasan tipe perangkat, keluhan, dan acuan biaya langsung
+                terformat rapi untuk dikirim ke WhatsApp teknisi dalam 1 klik.
               </p>
             </div>
 
             <div
-              class="bg-slate-50 p-6 rounded-2xl border border-slate-200/80 hover:shadow-lg hover:-translate-y-1 transition duration-300"
+              class="bg-[#faf9f5] p-6 rounded-2xl border border-[#e5e2d9] hover:border-[#134e4a]/40 hover:shadow-md transition duration-300"
             >
               <div
-                class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-xl mb-5"
+                class="w-11 h-11 bg-[#fdf1eb] text-[#c2592b] rounded-xl flex items-center justify-center text-lg mb-5"
               >
-                <i class="fa-solid fa-heart-pulse"></i>
+                <i class="fa-solid fa-qrcode"></i>
               </div>
-              <h3 class="font-bold text-slate-900 text-lg mb-2">
-                Device Health & Passport
+              <h3 class="font-bold text-zinc-900 text-base mb-2">
+                QR Warranty Passport
               </h3>
-              <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                Pantau skor kesehatan perangkat (0-100%) dan simpan kartu
-                garansi digital berbasis QR Code yang divalidasi toko.
+              <p class="text-zinc-600 text-xs sm:text-sm leading-relaxed">
+                Foto nota fisik dan simpan detail garansi ke dalam sertifikat QR
+                berkode unik <span class="font-mono-tech text-xs">RC-PASS</span>
+                yang anti-hilang.
               </p>
             </div>
           </div>
@@ -303,79 +424,76 @@
       </section>
 
       <!-- Section Cara Kerja -->
-      <section id="cara-kerja" class="py-16 sm:py-20 bg-slate-50">
+      <section id="cara-kerja" class="py-16 sm:py-20 bg-[#f6f5f0]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center max-w-2xl mx-auto mb-12">
+          <div class="max-w-2xl mb-12">
             <span
-              class="text-xs font-bold text-blue-600 uppercase tracking-widest"
-              >Alur Mudah</span
+              class="font-mono-tech text-xs font-bold text-[#134e4a] uppercase tracking-widest"
+              >02 // ALUR PENGGUNAAN</span
             >
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+            <h2
+              class="text-2xl sm:text-3xl font-extrabold text-zinc-900 mt-1.5"
+            >
               4 Langkah Menggunakan RepairConnect
             </h2>
           </div>
 
           <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
-            <div
-              class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative"
-            >
-              <div
-                class="w-8 h-8 bg-blue-600 text-white rounded-xl font-black text-sm flex items-center justify-center mb-4"
+            <div class="rc-surface-card p-6 rounded-2xl relative">
+              <span
+                class="font-mono-tech text-xs font-bold text-[#134e4a] bg-[#e6f2f1] px-2.5 py-1 rounded-lg inline-block mb-4"
               >
-                1
-              </div>
-              <h4 class="font-bold text-slate-900 mb-1">Login & Izinkan GPS</h4>
-              <p class="text-xs text-slate-500 leading-relaxed">
-                Masuk ke sistem dan kunci lokasi GPS presisi tempat kamu berada
-                saat ini. Mau coba dulu? Bisa tanpa login.
-              </p>
-            </div>
-
-            <div
-              class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative"
-            >
-              <div
-                class="w-8 h-8 bg-blue-600 text-white rounded-xl font-black text-sm flex items-center justify-center mb-4"
-              >
-                2
-              </div>
-              <h4 class="font-bold text-slate-900 mb-1">
-                Input Teks / Foto AI
+                STEP 01
+              </span>
+              <h4 class="font-bold text-zinc-900 mb-1.5">
+                Masuk &amp; Kunci GPS
               </h4>
-              <p class="text-xs text-slate-500 leading-relaxed">
-                Pilih jenis perangkat dan unggah foto/tulis gejala kerusakan
-                yang dialami.
+              <p class="text-xs text-zinc-600 leading-relaxed">
+                Login dengan nama &amp; WhatsApp untuk mengaktifkan radar
+                bengkel terdekat, atau coba fitur AI lewat Mode Tamu.
               </p>
             </div>
 
-            <div
-              class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative"
-            >
-              <div
-                class="w-8 h-8 bg-blue-600 text-white rounded-xl font-black text-sm flex items-center justify-center mb-4"
+            <div class="rc-surface-card p-6 rounded-2xl relative">
+              <span
+                class="font-mono-tech text-xs font-bold text-[#134e4a] bg-[#e6f2f1] px-2.5 py-1 rounded-lg inline-block mb-4"
               >
-                3
-              </div>
-              <h4 class="font-bold text-slate-900 mb-1">Cek Benchmark Biaya</h4>
-              <p class="text-xs text-slate-500 leading-relaxed">
-                Lihat indikator rentang harga pasaran (bawah, standar, atas).
-              </p>
-            </div>
-
-            <div
-              class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative"
-            >
-              <div
-                class="w-8 h-8 bg-blue-600 text-white rounded-xl font-black text-sm flex items-center justify-center mb-4"
-              >
-                4
-              </div>
-              <h4 class="font-bold text-slate-900 mb-1">
-                Hubungi Tempat Servis
+                STEP 02
+              </span>
+              <h4 class="font-bold text-zinc-900 mb-1.5">
+                Input Gejala &amp; Foto
               </h4>
-              <p class="text-xs text-slate-500 leading-relaxed">
-                Pilih tempat servis terdekat dan kirim form hasil diagnosa resmi
-                via WhatsApp.
+              <p class="text-xs text-zinc-600 leading-relaxed">
+                Pilih seri perangkat, tuliskan keluhan, atau unggah foto tampak
+                depan, belakang, dan samping perangkat.
+              </p>
+            </div>
+
+            <div class="rc-surface-card p-6 rounded-2xl relative">
+              <span
+                class="font-mono-tech text-xs font-bold text-[#134e4a] bg-[#e6f2f1] px-2.5 py-1 rounded-lg inline-block mb-4"
+              >
+                STEP 03
+              </span>
+              <h4 class="font-bold text-zinc-900 mb-1.5">Cek Rincian Biaya</h4>
+              <p class="text-xs text-zinc-600 leading-relaxed">
+                Tinjau persentase kelayakan perbaikan, estimasi harga komponen,
+                serta acuan biaya jasa teknisi.
+              </p>
+            </div>
+
+            <div class="rc-surface-card p-6 rounded-2xl relative">
+              <span
+                class="font-mono-tech text-xs font-bold text-[#c2592b] bg-[#fdf1eb] px-2.5 py-1 rounded-lg inline-block mb-4"
+              >
+                STEP 04
+              </span>
+              <h4 class="font-bold text-zinc-900 mb-1.5">
+                Servis &amp; Simpan QR Pass
+              </h4>
+              <p class="text-xs text-zinc-600 leading-relaxed">
+                Hubungi bengkel mitra via WhatsApp, lalu foto nota fisik ke
+                modul QR Passport untuk menyimpan garansi digital.
               </p>
             </div>
           </div>
@@ -383,60 +501,70 @@
       </section>
 
       <!-- Testimonial Section -->
-      <section id="ulasan" class="py-16 bg-white border-t border-slate-200">
+      <section id="ulasan" class="py-16 bg-white border-t border-[#e5e2d9]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center mb-12">
-            <h2 class="text-2xl font-bold text-slate-900">
+          <div class="mb-10">
+            <span
+              class="font-mono-tech text-xs font-bold text-[#c2592b] uppercase tracking-widest"
+              >03 // PENGALAMAN PENGGUNA</span
+            >
+            <h2 class="text-2xl font-extrabold text-zinc-900 mt-1">
               Apa Kata Pengguna Kami?
             </h2>
           </div>
           <div class="grid md:grid-cols-3 gap-6">
-            <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200/80">
-              <div class="flex text-amber-400 text-xs mb-3">★★★★★</div>
-              <p class="text-xs text-slate-600 italic">
+            <div class="bg-[#faf9f5] p-6 rounded-2xl border border-[#e5e2d9]">
+              <div class="flex text-amber-500 text-xs mb-3">★★★★★</div>
+              <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed">
                 "Sangat membantu pas laptop mati total. Dapet gambaran harga
-                dulu dari AI, jadi pas ke toko servis nggak kaget ditarik
-                mahal."
+                komponen dan jasa dulu dari AI, jadi pas ke toko servis nggak
+                kaget ditarik mahal."
               </p>
               <div
-                class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between"
+                class="mt-4 pt-3 border-t border-[#e5e2d9] flex items-center justify-between"
               >
-                <span class="text-xs font-bold text-slate-800"
+                <span class="text-xs font-bold text-zinc-900"
                   >Rian Pratama</span
                 >
-                <span class="text-[10px] text-slate-400">Pengguna Laptop</span>
+                <span class="font-mono-tech text-[10px] text-zinc-400"
+                  >LAPTOP USER</span
+                >
               </div>
             </div>
-            <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200/80">
-              <div class="flex text-amber-400 text-xs mb-3">★★★★★</div>
-              <p class="text-xs text-slate-600 italic">
-                "Gak perlu muter-muter kota cari tempat servis HP terdekat.
-                Fitur GPS sama tombol WA-nya praktis banget!"
+            <div class="bg-[#faf9f5] p-6 rounded-2xl border border-[#e5e2d9]">
+              <div class="flex text-amber-500 text-xs mb-3">★★★★★</div>
+              <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+                "Nggak perlu muter-muter kota cari tempat servis HP terdekat.
+                Filter radius GPS sama format pesan WhatsApp-nya praktis
+                banget."
               </p>
               <div
-                class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between"
+                class="mt-4 pt-3 border-t border-[#e5e2d9] flex items-center justify-between"
               >
-                <span class="text-xs font-bold text-slate-800"
+                <span class="text-xs font-bold text-zinc-900"
                   >Siti Nurhaliza</span
                 >
-                <span class="text-[10px] text-slate-400"
-                  >Pengguna Smartphone</span
+                <span class="font-mono-tech text-[10px] text-zinc-400"
+                  >SMARTPHONE USER</span
                 >
               </div>
             </div>
-            <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200/80">
-              <div class="flex text-amber-400 text-xs mb-3">★★★★★</div>
-              <p class="text-xs text-slate-600 italic">
-                "Suka sama fitur garansi digitalnya. Nota fisik sering hilang,
-                tapi di RepairConnect garansinya langsung tersimpan rapi."
+            <div class="bg-[#faf9f5] p-6 rounded-2xl border border-[#e5e2d9]">
+              <div class="flex text-amber-500 text-xs mb-3">★★★★★</div>
+              <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+                "Suka sama fitur QR Passport-nya. Nota kertas sering hilang di
+                tas, tapi setelah difoto ke RepairConnect bukti garansinya
+                aman."
               </p>
               <div
-                class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between"
+                class="mt-4 pt-3 border-t border-[#e5e2d9] flex items-center justify-between"
               >
-                <span class="text-xs font-bold text-slate-800"
+                <span class="text-xs font-bold text-zinc-900"
                   >Budi Santoso</span
                 >
-                <span class="text-[10px] text-slate-400">Mahasiswa</span>
+                <span class="font-mono-tech text-[10px] text-zinc-400"
+                  >MAHASISWA</span
+                >
               </div>
             </div>
           </div>
@@ -445,33 +573,191 @@
 
       <!-- Footer Publik -->
       <footer
-        class="bg-slate-900 text-slate-400 text-xs py-10 border-t border-slate-800"
+        class="bg-[#f6f5f0] border-t border-[#e5e2d9] text-zinc-600 text-xs"
       >
         <div
-          class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3"
+          class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-8 space-y-8 sm:space-y-12"
         >
+          <!-- Kartu CTA Penutup (Deep Pine Banner) -->
           <div
-            class="flex items-center justify-center gap-2 text-white font-extrabold text-lg"
+            class="bg-[#134e4a] text-white rounded-2xl sm:rounded-3xl p-5 sm:p-10 relative overflow-hidden shadow-lg"
           >
-            <div class="bg-blue-600 text-white p-1 rounded-md text-xs">RC</div>
-            RepairConnect
-          </div>
-          <p class="text-slate-500 max-w-md mx-auto">
-            Platform penghubung servis elektronik berbasis AI dan transparansi
-            biaya terpercaya di Indonesia.
-          </p>
-          <p class="pt-2 text-slate-400">
-            Pemilik toko servis?
-            <button
-              onclick="openMerchantAuthModal()"
-              class="text-amber-400 hover:underline font-bold"
+            <div
+              class="pointer-events-none absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/5"
+            ></div>
+            <div
+              class="pointer-events-none absolute right-24 -bottom-16 w-40 h-40 rounded-full bg-[#e07a47]/20"
+            ></div>
+
+            <div
+              class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6"
             >
-              Daftarkan Toko Anda di Sini
-            </button>
-          </p>
-          <p class="pt-4 text-slate-600">
-            © 2026 RepairConnect. All rights reserved.
-          </p>
+              <div class="space-y-1.5 sm:space-y-2 max-w-xl">
+                <span
+                  class="font-mono-tech inline-flex items-center gap-2 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-emerald-200 bg-white/10 px-2.5 sm:px-3 py-1 rounded-full"
+                >
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#e07a47]"></span>
+                  Siap Cek Perangkat atau Gabung Mitra?
+                </span>
+                <h3
+                  class="font-display text-lg sm:text-2xl font-extrabold text-white leading-snug"
+                >
+                  Mulai Estimasi Servis Transparan dalam Hitungan Menit.
+                </h3>
+                <p class="text-teal-100/85 text-xs sm:text-sm leading-relaxed">
+                  Gunakan diagnosa AI sebelum ke bengkel, atau daftarkan usaha
+                  servis Anda agar mudah ditemukan pelanggan terdekat.
+                </p>
+              </div>
+
+              <div
+                class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0"
+              >
+                <button
+                  type="button"
+                  onclick="openAuthModal()"
+                  class="bg-white hover:bg-[#faf9f5] text-[#134e4a] font-bold px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm transition shadow-sm flex items-center justify-center gap-2"
+                >
+                  <i class="fa-solid fa-wand-magic-sparkles text-[#c2592b]"></i>
+                  <span>Cek Kerusakan AI</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="openMerchantAuthModal()"
+                  class="bg-[#c2592b] hover:bg-[#a6481f] text-white font-bold px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm transition shadow-sm flex items-center justify-center gap-2"
+                >
+                  <i class="fa-solid fa-store"></i>
+                  <span>Daftarkan Mitra Toko</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid Utama (Brand di atas, 2 Kolom Link Berdampingan di Mobile) -->
+          <div
+            class="grid grid-cols-2 md:grid-cols-12 gap-x-5 gap-y-7 sm:gap-8 items-start"
+          >
+            <!-- Kolom 1: Identitas Brand -->
+            <div class="col-span-2 md:col-span-5 space-y-2.5">
+              <div
+                onclick="window.scrollTo(0, 0)"
+                class="inline-flex items-center gap-2.5 cursor-pointer"
+              >
+                <div
+                  class="bg-[#134e4a] text-white w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-xs relative"
+                >
+                  <i class="fa-solid fa-screwdriver-wrench"></i>
+                  <span
+                    class="absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full bg-[#e07a47]"
+                  ></span>
+                </div>
+                <div>
+                  <span
+                    class="font-display font-extrabold text-sm sm:text-base text-zinc-900 block leading-none"
+                    >RepairConnect</span
+                  >
+                  <span
+                    class="font-mono-tech text-[8px] sm:text-[9px] text-[#134e4a] font-semibold tracking-wider uppercase block mt-0.5"
+                    >Transparent Care OS</span
+                  >
+                </div>
+              </div>
+
+              <p
+                class="text-zinc-600 leading-relaxed max-w-sm text-[11px] sm:text-xs"
+              >
+                Platform direktori servis elektronik terkurasi, estimasi biaya
+                multimodal AI, dan sertifikat garansi digital QR Passport.
+              </p>
+
+              <div
+                class="inline-flex items-center gap-2 bg-white border border-[#e5e2d9] px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-medium text-zinc-700"
+              >
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                <span>AI Diagnostic &amp; GPS Radar Aktif</span>
+              </div>
+            </div>
+
+            <!-- Kolom 2: Navigasi Halaman (Kiri di Mobile) -->
+            <div class="col-span-1 md:col-span-3 space-y-2.5">
+              <p
+                class="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-zinc-900"
+              >
+                Eksplorasi
+              </p>
+              <ul class="space-y-2 text-[11px] sm:text-xs">
+                <li>
+                  <a
+                    href="#keunggulan"
+                    class="hover:text-[#134e4a] font-medium transition"
+                    >Keunggulan Platform</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="#cara-kerja"
+                    class="hover:text-[#134e4a] font-medium transition"
+                    >Alur Penggunaan</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="#ulasan"
+                    class="hover:text-[#134e4a] font-medium transition"
+                    >Testimonial Pengguna</a
+                  >
+                </li>
+              </ul>
+            </div>
+
+            <!-- Kolom 3: Akses Portal (Kanan di Mobile) -->
+            <div class="col-span-1 md:col-span-4 space-y-2.5">
+              <p
+                class="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-zinc-900"
+              >
+                Akses Cepat
+              </p>
+              <ul class="space-y-2 text-[11px] sm:text-xs">
+                <li>
+                  <button
+                    type="button"
+                    onclick="openAuthModal()"
+                    class="hover:text-[#134e4a] font-medium transition text-left leading-snug"
+                  >
+                    Portal Pelanggan &amp; QR Pass
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onclick="enterGuestMode()"
+                    class="hover:text-[#134e4a] font-medium transition text-left leading-snug"
+                  >
+                    Coba AI (Mode Tamu)
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onclick="openMerchantAuthModal()"
+                    class="text-[#c2592b] hover:text-[#9a441e] font-bold transition text-left leading-snug"
+                  >
+                    Daftar Mitra Bengkel &rarr;
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Bar Copyright Bawah -->
+          <div
+            class="pt-5 border-t border-[#e5e2d9] flex flex-col sm:flex-row items-center justify-between gap-1.5 text-[10px] sm:text-[11px] text-zinc-500 text-center sm:text-left"
+          >
+            <p class="font-mono-tech font-medium text-zinc-700">
+              © 2026 RepairConnect
+            </p>
+            <p>Transparent Care &amp; Digital Warranty Passport System</p>
+          </div>
         </div>
       </footer>
     </div>
@@ -481,30 +767,30 @@
     <!-- ========================================== -->
     <div
       id="authModal"
-      class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto"
+      class="hidden fixed inset-0 bg-zinc-950/75 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto"
     >
       <div
-        class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 sm:p-8 space-y-5 relative my-auto"
+        class="bg-white w-full max-w-md rounded-3xl border border-[#e5e2d9] shadow-2xl p-6 sm:p-8 space-y-5 relative my-auto"
       >
         <button
           onclick="closeAuthModal()"
-          class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-2"
+          class="absolute top-4 right-4 text-zinc-400 hover:text-zinc-700 w-9 h-9 rounded-xl hover:bg-[#f6f5f0] flex items-center justify-center"
         >
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
 
         <div class="text-center">
           <div
-            class="inline-flex bg-blue-600 text-white w-12 h-12 items-center justify-center rounded-2xl font-black text-xl mb-3"
+            class="inline-flex bg-[#134e4a] text-white w-12 h-12 items-center justify-center rounded-2xl text-lg mb-3 shadow-sm"
           >
-            RC
+            <i class="fa-solid fa-screwdriver-wrench"></i>
           </div>
-          <h3 class="text-xl font-bold text-slate-900">
+          <h3 class="text-xl font-extrabold text-zinc-900">
             Masuk ke RepairConnect
           </h3>
-          <p class="text-xs text-slate-500 mt-1">
-            Masuk dengan nama &amp; nomor WhatsApp yang sama seperti saat
-            pertama kali masuk.
+          <p class="text-xs text-zinc-500 mt-1">
+            Gunakan nama &amp; nomor WhatsApp yang sama untuk mengakses riwayat
+            QR Passport Anda.
           </p>
         </div>
 
@@ -514,7 +800,7 @@
           class="space-y-4"
         >
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1"
+            <label class="block text-xs font-bold text-zinc-700 mb-1"
               >Nama Lengkap</label
             >
             <input
@@ -527,20 +813,20 @@
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1"
+            <label class="block text-xs font-bold text-zinc-700 mb-1"
               >Nomor WhatsApp Aktif</label
             >
             <input
               type="tel"
               id="userPhone"
               required
-              placeholder="Masukkan nomor WhatsApp"
+              placeholder="Contoh: 08123456789"
               class="rc-field text-sm"
             />
           </div>
 
           <div class="hidden">
-            <label class="block text-xs font-semibold text-slate-700 mb-1"
+            <label class="block text-xs font-semibold text-zinc-700 mb-1"
               >Email</label
             >
             <input
@@ -553,11 +839,8 @@
           </div>
 
           <div class="hidden">
-            <label class="block text-xs font-semibold text-slate-700 mb-1"
-              >Password
-              <span class="font-normal text-slate-400"
-                >(opsional — isi untuk membuat / membuka akun berpassword)</span
-              ></label
+            <label class="block text-xs font-semibold text-zinc-700 mb-1"
+              >Password</label
             >
             <input
               type="password"
@@ -569,18 +852,18 @@
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1"
+            <label class="block text-xs font-bold text-zinc-700 mb-1"
               >Aktivasi GPS Presisi
-              <span class="font-normal text-slate-400">(opsional)</span></label
+              <span class="font-normal text-zinc-400">(disarankan)</span></label
             >
             <button
               type="button"
               id="geoBtn"
               onclick="getLocation()"
-              class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold py-3 px-3 rounded-xl transition flex items-center justify-center gap-2"
+              class="w-full bg-[#faf9f5] hover:bg-[#f0eee6] text-zinc-700 border border-[#d4cfc2] text-xs font-semibold py-3 px-3 rounded-xl transition flex items-center justify-center gap-2"
             >
               <i
-                class="fa-solid fa-location-crosshairs text-blue-600"
+                class="fa-solid fa-location-crosshairs text-[#134e4a]"
                 id="geoIcon"
               ></i>
               <span id="geoText">Aktifkan GPS Otomatis</span>
@@ -590,19 +873,18 @@
           </div>
 
           <div
-            class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-start gap-2.5 text-xs text-emerald-800"
+            class="bg-[#e6f2f1] border border-[#b9dcd9] rounded-xl p-3 flex items-start gap-2.5 text-xs text-[#134e4a]"
           >
             <i
-              class="fa-solid fa-shield-halved text-emerald-600 text-sm mt-0.5"
+              class="fa-solid fa-shield-halved text-[#134e4a] text-sm mt-0.5"
             ></i>
             <div>
-              <p class="font-bold text-[11px] text-emerald-900">
-                Jaminan Keamanan Data Privasi
+              <p class="font-bold text-[11px]">
+                Privasi Lokasi &amp; Data Terjaga
               </p>
-              <p class="text-[10px] leading-tight text-emerald-700 mt-0.5">
-                Nomor WhatsApp &amp; koordinat GPS kamu dienkripsi secara lokal.
-                Data hanya digunakan untuk mencocokkan rute teknisi terdekat dan
-                tidak pernah dibagikan ke pihak ketiga.
+              <p class="text-[10px] leading-tight opacity-90 mt-0.5">
+                Koordinat GPS hanya digunakan untuk menghitung jarak bengkel
+                terdekat dalam radius 8 km dan tidak dibagikan ke pihak lain.
               </p>
             </div>
           </div>
@@ -614,7 +896,7 @@
 
           <button
             type="submit"
-            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-xl shadow-md transition text-sm flex items-center justify-center gap-2"
+            class="w-full bg-[#134e4a] hover:bg-[#0f3d3a] text-white font-semibold py-3 px-4 rounded-xl shadow-md transition text-sm flex items-center justify-center gap-2"
           >
             <span>Masuk ke Portal</span>
             <i class="fa-solid fa-arrow-right text-xs"></i>
@@ -623,9 +905,9 @@
           <button
             type="button"
             onclick="enterGuestMode()"
-            class="w-full text-xs font-semibold text-slate-500 hover:text-blue-600 py-1"
+            class="w-full text-xs font-semibold text-zinc-500 hover:text-[#134e4a] py-1"
           >
-            atau coba dulu tanpa login
+            atau coba fitur AI tanpa login
           </button>
         </form>
       </div>
@@ -635,30 +917,67 @@
     <!-- 3. DASHBOARD PELANGGAN                     -->
     <!-- ========================================== -->
     <div id="customerDashboardView" class="hidden min-h-screen flex flex-col">
-      <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+      <header
+        class="bg-white/95 backdrop-blur-md border-b border-[#e5e2d9] sticky top-0 z-40"
+      >
+        <!-- Baris Utama (Logo + Menu Desktop + Profil & Keluar) -->
         <div
-          class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2.5"
+          class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2"
         >
-          <div class="flex items-center gap-2.5 shrink-0">
+          <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <div
-              class="bg-blue-600 text-white w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center font-extrabold text-sm sm:text-base shrink-0"
+              class="bg-[#134e4a] text-white w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xs sm:text-sm shrink-0 relative overflow-hidden"
             >
-              RC
+              <i class="fa-solid fa-screwdriver-wrench"></i>
+              <span
+                class="absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full bg-[#e07a47]"
+              ></span>
             </div>
-            <span
-              class="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 whitespace-nowrap"
-              >RepairConnect Portal</span
-            >
+            <div>
+              <span
+                class="font-display font-extrabold text-sm sm:text-base tracking-tight text-zinc-900 block leading-none"
+                >RepairConnect</span
+              >
+              <span
+                class="font-mono-tech text-[8px] sm:text-[9px] text-[#134e4a] font-semibold uppercase tracking-wider block mt-0.5"
+                >Customer Portal</span
+              >
+            </div>
           </div>
 
-          <div class="flex items-center gap-2 order-2 md:order-3">
+          <!-- Menu Navigasi (Desktop) -->
+          <nav
+            class="hidden md:flex items-center justify-center gap-1.5 text-xs font-semibold"
+          >
+            <a
+              href="#aiEstimatorSection"
+              data-nav="aiEstimatorSection"
+              class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-zinc-600 hover:bg-[#f6f5f0] transition whitespace-nowrap"
+              ><i class="fa-solid fa-wand-magic-sparkles"></i> AI Estimator</a
+            >
+            <a
+              href="#shopsSection"
+              data-nav="shopsSection"
+              class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-zinc-600 hover:bg-[#f6f5f0] transition whitespace-nowrap"
+              ><i class="fa-solid fa-location-dot"></i> Tempat Servis</a
+            >
+            <a
+              href="#passportSection"
+              data-nav="passportSection"
+              class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-zinc-600 hover:bg-[#f6f5f0] transition whitespace-nowrap"
+              ><i class="fa-solid fa-qrcode"></i> Health &amp; QR Passport</a
+            >
+          </nav>
+
+          <!-- Profil & Keluar -->
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               onclick="openProfileModal()"
               title="Pengaturan akun"
-              class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 border border-slate-200 pl-1.5 pr-2.5 sm:pr-3 py-1 rounded-full transition"
+              class="flex items-center gap-2 bg-[#faf9f5] hover:bg-[#f0eee6] border border-[#e5e2d9] pl-1.5 pr-2.5 sm:pr-3 py-1 rounded-full transition"
             >
               <div
-                class="w-7 h-7 sm:w-8 sm:h-8 bg-blue-600 text-white rounded-full flex items-center justify-center text-xs font-black shrink-0"
+                class="w-7 h-7 sm:w-8 sm:h-8 bg-[#134e4a] text-white rounded-full flex items-center justify-center text-xs font-extrabold shrink-0"
                 id="avatarInitial"
               >
                 U
@@ -666,97 +985,113 @@
               <div class="text-left leading-tight">
                 <p
                   id="dashNavName"
-                  class="text-xs font-bold text-slate-900 truncate max-w-[90px] sm:max-w-none"
+                  class="text-xs font-bold text-zinc-900 truncate max-w-[75px] sm:max-w-none"
                 >
                   Pengguna
                 </p>
                 <p
                   id="dashNavLoc"
-                  class="text-[10px] text-emerald-600 font-semibold flex items-center gap-1 whitespace-nowrap"
+                  class="font-mono-tech text-[9px] sm:text-[10px] text-emerald-700 font-semibold flex items-center gap-1 whitespace-nowrap"
                 >
                   <i class="fa-solid fa-circle text-[6px]"></i> GPS Terkunci
                 </p>
               </div>
-              <i class="fa-solid fa-gear text-slate-400 text-xs"></i>
+              <i class="fa-solid fa-gear text-zinc-400 text-xs"></i>
             </button>
 
             <button
               onclick="handleLogout()"
-              class="bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-500 w-9 h-9 rounded-full flex items-center justify-center text-xs transition border border-slate-200 shrink-0"
+              class="bg-[#faf9f5] hover:bg-rose-50 hover:text-rose-600 text-zinc-500 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs transition border border-[#e5e2d9] shrink-0"
               title="Keluar"
             >
               <i class="fa-solid fa-right-from-bracket"></i>
             </button>
           </div>
-
-          <!-- Menu navigasi (Selalu tampil di HP maupun Laptop) -->
-          <nav
-            class="w-full md:w-auto order-3 md:order-2 flex items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-semibold pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 overflow-x-auto"
-          >
-            <a
-              href="#aiEstimatorSection"
-              data-nav="aiEstimatorSection"
-              class="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-slate-600 hover:bg-slate-100 transition whitespace-nowrap"
-              ><i class="fa-solid fa-wand-magic-sparkles"></i> AI Estimator</a
-            >
-            <a
-              href="#shopsSection"
-              data-nav="shopsSection"
-              class="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-slate-600 hover:bg-slate-100 transition whitespace-nowrap"
-              ><i class="fa-solid fa-location-dot"></i> Tempat Servis</a
-            >
-            <a
-              href="#passportSection"
-              data-nav="passportSection"
-              class="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-slate-600 hover:bg-slate-100 transition whitespace-nowrap"
-              ><i class="fa-solid fa-heart-pulse"></i> Health &amp; Passport</a
-            >
-          </nav>
         </div>
+
+        <!-- Sub-Navbar Navigasi (Khusus Mobile — 3 Kolom Utuh Tanpa Geser) -->
+        <nav
+          class="md:hidden grid grid-cols-3 border-t border-[#e5e2d9]/80 bg-[#faf9f5]/95 text-[11px] font-semibold text-zinc-600"
+        >
+          <a
+            href="#aiEstimatorSection"
+            data-nav="aiEstimatorSection"
+            class="flex items-center justify-center gap-1.5 py-2.5 text-center hover:text-[#134e4a] transition"
+            ><i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i>
+            <span>AI Estimator</span></a
+          >
+          <a
+            href="#shopsSection"
+            data-nav="shopsSection"
+            class="flex items-center justify-center gap-1.5 py-2.5 text-center border-x border-[#e5e2d9]/60 hover:text-[#134e4a] transition"
+            ><i class="fa-solid fa-location-dot text-[10px]"></i>
+            <span>Tempat Servis</span></a
+          >
+          <a
+            href="#passportSection"
+            data-nav="passportSection"
+            class="flex items-center justify-center gap-1.5 py-2.5 text-center hover:text-[#134e4a] transition"
+            ><i class="fa-solid fa-qrcode text-[10px]"></i>
+            <span>QR Passport</span></a
+          >
+        </nav>
       </header>
 
       <div
-        class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28 md:pb-8"
+        class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-10"
       >
         <main class="w-full max-w-5xl mx-auto space-y-8">
-          <!-- Greeting (disamakan gayanya dengan kartu lain) -->
+          <!-- Greeting Banner -->
           <div
-            class="bg-white rounded-3xl border border-slate-200/80 border-l-4 border-l-blue-600 shadow-sm p-6 sm:p-8"
+            class="rc-surface-card rounded-3xl border-l-4 border-l-[#134e4a] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           >
-            <span
-              class="bg-blue-50 text-blue-700 text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider"
+            <div>
+              <span
+                class="font-mono-tech bg-[#e6f2f1] text-[#134e4a] text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider"
+              >
+                ACTIVE DIAGNOSTIC SESSION
+              </span>
+              <h1
+                class="text-2xl sm:text-3xl font-extrabold mt-3 text-zinc-900 leading-tight"
+              >
+                Selamat Datang,
+                <span id="dashGreetingName" class="text-[#134e4a]"
+                  >Pengguna</span
+                >!
+              </h1>
+              <p class="text-xs sm:text-sm text-zinc-600 mt-1.5 max-w-xl">
+                Mulai dengan menganalisis keluhan perangkat lewat AI, pilih
+                bengkel mitra terdekat, lalu simpan nota servis ke QR Passport.
+              </p>
+            </div>
+            <a
+              href="#passportSection"
+              class="shrink-0 self-start sm:self-center bg-[#fdf1eb] hover:bg-[#fae5da] text-[#9a441e] border border-[#f2c8b3] text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2"
             >
-              Sesi Terautentikasi
-            </span>
-            <h1
-              class="text-2xl sm:text-3xl font-extrabold mt-3 text-slate-900 leading-tight"
-            >
-              Selamat Datang,<br />
-              <span id="dashGreetingName" class="text-blue-600">Pengguna</span>!
-            </h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-2 max-w-xl">
-              Gunakan fitur Multimodal AI untuk menganalisis fisik & gejala
-              alat, atau cek skor perawatan berkala perangkatmu.
-            </p>
+              <i class="fa-solid fa-qrcode"></i> Kelola QR Passport
+            </a>
           </div>
 
           <!-- FITUR 1: AI REPAIR ESTIMATOR + MULTIMODAL VISION -->
           <section
             id="aiEstimatorSection"
-            class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8 space-y-6"
+            class="rc-surface-card rounded-3xl p-6 sm:p-8 space-y-6"
           >
-            <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+            <div
+              class="flex items-center gap-3.5 border-b border-[#e5e2d9] pb-4"
+            >
               <div
-                class="w-10 h-10 shrink-0 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-lg"
+                class="w-11 h-11 shrink-0 rounded-2xl bg-[#e6f2f1] text-[#134e4a] flex items-center justify-center text-lg"
               >
                 <i class="fa-solid fa-wand-magic-sparkles"></i>
               </div>
               <div class="min-w-0">
-                <h2 class="text-lg font-bold text-slate-900">
+                <h2 class="text-lg font-extrabold text-zinc-900">
                   Multimodal AI Repair Estimator
                 </h2>
-                <p class="text-xs text-slate-500 truncate">
-                  Diagnosa awal dari teks/foto, harga katalog & web real-time
+                <p class="text-xs text-zinc-500 leading-relaxed mt-0.5">
+                  Diagnosa komponen rusak dari teks/foto &amp; acuan harga
+                  katalog maupun pencarian web
                 </p>
               </div>
             </div>
@@ -768,7 +1103,7 @@
             >
               <div class="grid md:grid-cols-2 gap-4">
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1"
+                  <label class="block text-xs font-bold text-zinc-700 mb-1"
                     >1. Jenis Perangkat</label
                   >
                   <select
@@ -785,7 +1120,7 @@
                   </select>
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1"
+                  <label class="block text-xs font-bold text-zinc-700 mb-1"
                     >2. Merek</label
                   >
                   <select
@@ -801,7 +1136,7 @@
                   />
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1"
+                  <label class="block text-xs font-bold text-zinc-700 mb-1"
                     >3. Seri / Keluarga</label
                   >
                   <select
@@ -811,7 +1146,7 @@
                   ></select>
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1"
+                  <label class="block text-xs font-bold text-zinc-700 mb-1"
                     >4. Model Spesifik</label
                   >
                   <select
@@ -829,9 +1164,9 @@
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1"
+                <label class="block text-xs font-bold text-zinc-700 mb-1"
                   >Varian / Kode Model
-                  <span class="font-normal text-slate-400"
+                  <span class="font-normal text-zinc-400"
                     >(opsional)</span
                   ></label
                 >
@@ -846,19 +1181,19 @@
               </div>
 
               <div
-                class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4"
+                class="bg-[#faf9f5] border border-[#e5e2d9] rounded-2xl p-4 space-y-4"
               >
-                <p class="text-[11px] text-slate-600">
-                  <i class="fa-solid fa-circle-info text-blue-500 mr-1"></i>
+                <p class="text-[11px] text-zinc-600">
+                  <i class="fa-solid fa-circle-info text-[#134e4a] mr-1"></i>
                   <strong>Isi salah satu saja:</strong> deskripsi gejala
                   <em>atau</em> foto perangkat. Mengisi keduanya membuat hasil
                   AI lebih akurat.
                 </p>
 
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1"
+                  <label class="block text-xs font-bold text-zinc-700 mb-1"
                     >Deskripsi Gejala Kerusakan
-                    <span class="font-normal text-slate-400"
+                    <span class="font-normal text-zinc-400"
                       >(opsional bila ada foto)</span
                     ></label
                   >
@@ -871,40 +1206,41 @@
                 </div>
 
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1"
+                  <label class="block text-xs font-bold text-zinc-700 mb-1"
                     >Unggah Foto Perangkat (Depan, Belakang, Samping)
-                    <span class="font-normal text-slate-400"
+                    <span class="font-normal text-zinc-400"
                       >(opsional bila ada deskripsi)</span
                     ></label
                   >
                   <div id="photoSlots" class="grid grid-cols-3 gap-3"></div>
-                  <p class="text-[10px] text-slate-400 mt-1">
+                  <p class="text-[10px] text-zinc-400 mt-1">
                     Format JPG/PNG, maks. 10MB per foto. Boleh diisi sebagian.
                   </p>
                 </div>
               </div>
 
-              <p id="formLockHint" class="text-[11px] text-slate-400">
-                <i class="fa-solid fa-lock mr-1"></i> Pilih jenis perangkat dulu
-                untuk membuka kolom berikutnya.
+              <p id="formLockHint" class="text-[11px] text-zinc-500">
+                <i class="fa-solid fa-lock mr-1 text-[#c2592b]"></i> Pilih jenis
+                perangkat dulu untuk membuka kolom berikutnya.
               </p>
 
               <button
                 type="submit"
                 id="aiSubmitBtn"
-                class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl transition shadow-md flex items-center justify-center gap-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+                class="w-full bg-[#134e4a] hover:bg-[#0f3d3a] text-white font-semibold py-3.5 rounded-xl transition shadow-md flex items-center justify-center gap-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                <i class="fa-solid fa-calculator text-blue-400"></i>
-                <span>Analisis Teks & Visual AI</span>
+                <i class="fa-solid fa-calculator text-amber-300"></i>
+                <span>Analisis Teks &amp; Visual AI</span>
               </button>
             </form>
 
             <div id="aiLoading" class="hidden py-10 text-center space-y-3">
               <i
-                class="fa-solid fa-spinner animate-spin text-3xl text-blue-600"
+                class="fa-solid fa-spinner animate-spin text-3xl text-[#134e4a]"
               ></i>
-              <p class="text-xs font-semibold text-slate-600">
-                AI sedang menganalisis dan mencari harga serta sumber web...
+              <p class="text-xs font-semibold text-zinc-600">
+                AI sedang menganalisis kerusakan &amp; mencocokkan referensi
+                harga...
               </p>
             </div>
 
@@ -926,10 +1262,12 @@
                 </div>
                 <div class="text-right whitespace-nowrap ml-3">
                   <span
-                    class="text-[10px] font-semibold block uppercase tracking-wider text-slate-500"
+                    class="text-[10px] font-semibold block uppercase tracking-wider text-zinc-500"
                     >Kerusakan</span
                   >
-                  <span id="resDamagePercent" class="text-lg font-black"
+                  <span
+                    id="resDamagePercent"
+                    class="font-mono-tech text-lg font-black"
                     >-</span
                   >
                 </div>
@@ -937,7 +1275,7 @@
 
               <div class="space-y-2">
                 <h5
-                  class="text-xs font-bold text-slate-800 uppercase tracking-wider"
+                  class="font-mono-tech text-xs font-bold text-zinc-800 uppercase tracking-wider"
                 >
                   Kemungkinan Kerusakan
                 </h5>
@@ -945,46 +1283,46 @@
               </div>
 
               <div
-                class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3"
+                class="bg-white p-4 rounded-2xl border border-[#e5e2d9] shadow-xs space-y-3"
               >
                 <h5
-                  class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2"
+                  class="text-xs font-bold text-zinc-800 uppercase tracking-wider flex items-center gap-2"
                 >
-                  <i class="fa-solid fa-microchip text-blue-600"></i> Rincian
-                  Suku Cadang & Jasa
+                  <i class="fa-solid fa-microchip text-[#134e4a]"></i> Rincian
+                  Suku Cadang &amp; Jasa
                 </h5>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div
-                    class="bg-slate-50 p-3 rounded-xl border border-slate-100"
+                    class="bg-[#faf9f5] p-3 rounded-xl border border-[#e5e2d9]"
                   >
-                    <span class="text-[11px] font-semibold text-slate-500 block"
+                    <span class="text-[11px] font-semibold text-zinc-500 block"
                       >Komponen / Sparepart:</span
                     >
                     <p
                       id="resComponentName"
-                      class="font-bold text-xs text-slate-800 mt-0.5"
+                      class="font-bold text-xs text-zinc-800 mt-0.5"
                     >
                       -
                     </p>
                     <p
                       id="resPartPrice"
-                      class="font-black text-sm text-blue-600 mt-1"
+                      class="font-mono-tech font-bold text-sm text-[#134e4a] mt-1"
                     >
                       -
                     </p>
                   </div>
                   <div
-                    class="bg-slate-50 p-3 rounded-xl border border-slate-100"
+                    class="bg-[#faf9f5] p-3 rounded-xl border border-[#e5e2d9]"
                   >
-                    <span class="text-[11px] font-semibold text-slate-500 block"
+                    <span class="text-[11px] font-semibold text-zinc-500 block"
                       >Biaya Jasa Servis:</span
                     >
-                    <p class="font-bold text-xs text-slate-800 mt-0.5">
-                      Jasa Teknisi & Pengujian
+                    <p class="font-bold text-xs text-zinc-800 mt-0.5">
+                      Jasa Teknisi &amp; Pengujian
                     </p>
                     <p
                       id="resServiceFee"
-                      class="font-black text-sm text-blue-600 mt-1"
+                      class="font-mono-tech font-bold text-sm text-[#c2592b] mt-1"
                     >
                       -
                     </p>
@@ -993,7 +1331,7 @@
               </div>
 
               <div
-                class="bg-blue-600 text-white p-4 rounded-2xl text-center space-y-1"
+                class="bg-[#134e4a] text-white p-4 rounded-2xl text-center space-y-1"
               >
                 <span
                   class="text-[11px] uppercase tracking-wider opacity-80 font-medium"
@@ -1001,7 +1339,7 @@
                   tinggi</span
                 >
                 <div
-                  class="flex items-center justify-center gap-2 text-xl font-black flex-wrap"
+                  class="font-mono-tech flex items-center justify-center gap-2 text-xl font-bold flex-wrap"
                 >
                   <span id="priceLow" class="text-sm font-normal opacity-75"
                     >-</span
@@ -1016,17 +1354,17 @@
               </div>
 
               <div
-                class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs text-slate-700 leading-relaxed space-y-2"
+                class="bg-[#faf9f5] p-4 rounded-2xl border border-[#e5e2d9] text-xs text-zinc-700 leading-relaxed space-y-2"
               >
                 <div>
-                  <span class="font-bold text-slate-900 block mb-1"
+                  <span class="font-bold text-zinc-900 block mb-1"
                     >Catatan Analisis Teknis:</span
                   >
                   <p id="resDescription">-</p>
                 </div>
                 <p
                   id="resPriceNote"
-                  class="text-[11px] text-slate-500 border-t border-slate-200 pt-2"
+                  class="text-[11px] text-zinc-500 border-t border-[#e5e2d9] pt-2"
                 >
                   -
                 </p>
@@ -1034,25 +1372,26 @@
             </div>
           </section>
 
-          <!-- FITUR 2: REKOMENDASI TEMPAT SERVIS (kartu vertikal + cari + muat lebih banyak) -->
+          <!-- FITUR 2: REKOMENDASI TEMPAT SERVIS -->
           <section id="shopsSection" class="space-y-4">
             <div
               class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3"
             >
               <div>
-                <h2 class="text-lg font-bold text-slate-900">
+                <h2 class="text-lg font-extrabold text-zinc-900">
                   Rekomendasi Tempat Servis Terdekat
                 </h2>
-                <p id="shopRadiusInfo" class="text-xs text-slate-500">
-                  Menampilkan 6 toko terdekat dalam radius 8 km dari lokasimu.
+                <p id="shopRadiusInfo" class="text-xs text-zinc-500">
+                  Menampilkan bengkel mitra terverifikasi &amp; layanan terdekat
+                  dalam radius 8 km.
                 </p>
               </div>
               <button
                 type="button"
                 onclick="useMyLocation()"
-                class="shrink-0 self-start sm:self-auto bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5"
+                class="shrink-0 self-start sm:self-auto bg-white hover:bg-[#faf9f5] text-zinc-800 border border-[#d4cfc2] text-xs font-semibold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-xs"
               >
-                <i class="fa-solid fa-location-crosshairs text-blue-600"></i>
+                <i class="fa-solid fa-location-crosshairs text-[#134e4a]"></i>
                 Gunakan lokasi saya
               </button>
             </div>
@@ -1062,12 +1401,12 @@
               class="grid grid-cols-1 sm:grid-cols-2 gap-4"
             >
               <div
-                class="sm:col-span-2 text-center py-8 bg-white rounded-2xl border border-slate-200"
+                class="sm:col-span-2 text-center py-8 bg-white rounded-2xl border border-[#e5e2d9]"
               >
                 <i
-                  class="fa-solid fa-spinner animate-spin text-2xl text-blue-600 mb-2"
+                  class="fa-solid fa-spinner animate-spin text-2xl text-[#134e4a] mb-2"
                 ></i>
-                <p class="text-xs font-semibold text-slate-600">
+                <p class="text-xs font-semibold text-zinc-600">
                   Mencari tempat servis terdekat berdasarkan GPS kamu...
                 </p>
               </div>
@@ -1075,79 +1414,90 @@
             <div id="shopMoreBox" class="text-center"></div>
           </section>
 
-          <!-- FITUR 3: DEVICE HEALTH & PASSPORT -->
+          <!-- FITUR 3: DEVICE HEALTH & QR PASSPORT -->
           <section
             id="passportSection"
-            class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8 space-y-6"
+            class="rc-surface-card rounded-3xl p-6 sm:p-8 space-y-6"
           >
-            <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
-              <div
-                class="w-10 h-10 shrink-0 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-lg"
+            <div
+              class="flex items-center justify-between gap-3 border-b border-[#e5e2d9] pb-4"
+            >
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div
+                  class="w-11 h-11 shrink-0 rounded-2xl bg-[#fdf1eb] text-[#c2592b] flex items-center justify-center text-lg"
+                >
+                  <i class="fa-solid fa-qrcode"></i>
+                </div>
+                <div class="min-w-0">
+                  <h2 class="text-lg font-extrabold text-zinc-900">
+                    Device Health &amp; QR Passport
+                  </h2>
+                  <p class="text-xs text-zinc-500">
+                    Digitalisasi nota servis fisik &amp; pantau masa aktif
+                    garansi perangkat
+                  </p>
+                </div>
+              </div>
+              <span
+                class="hidden sm:inline-block font-mono-tech text-[10px] font-bold bg-[#e6f2f1] text-[#134e4a] px-2.5 py-1 rounded-lg"
+                >RC-PASS SYSTEM</span
               >
-                <i class="fa-solid fa-heart-pulse"></i>
-              </div>
-              <div class="min-w-0">
-                <h2 class="text-lg font-bold text-slate-900">
-                  Device Health & Preventive Care
-                </h2>
-                <p class="text-xs text-slate-500">
-                  Pantau skor kesehatan perangkat & jadwalkan perawatan berkala
-                </p>
-              </div>
             </div>
 
             <!-- WIDGET HEALTH SCORE PERANGKAT -->
             <div
-              class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4"
+              class="bg-[#faf9f5] p-5 rounded-2xl border border-[#e5e2d9] space-y-4"
             >
               <div class="flex items-center justify-between">
                 <div>
-                  <span class="text-xs font-bold text-slate-500"
+                  <span class="text-xs font-bold text-zinc-500"
                     >Perangkat Terdaftar Utama</span
                   >
                   <h3
                     id="healthDeviceName"
-                    class="font-extrabold text-slate-900 text-base"
+                    class="font-extrabold text-zinc-900 text-base"
                   >
                     Belum Ada Perangkat
                   </h3>
                 </div>
                 <div class="text-right">
                   <span
-                    class="text-2xl font-black text-emerald-600"
+                    class="font-mono-tech text-2xl font-bold text-emerald-700"
                     id="healthScoreValue"
                     >--%</span
                   >
                   <span
                     id="healthScoreStatus"
-                    class="block text-[10px] font-bold text-slate-500"
+                    class="block text-[10px] font-bold text-zinc-500"
                     >Menunggu Data</span
                   >
                 </div>
               </div>
 
-              <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+              <div
+                class="w-full bg-[#e5e2d9] h-2.5 rounded-full overflow-hidden"
+              >
                 <div
                   id="healthScoreBar"
-                  class="bg-emerald-500 h-full rounded-full"
+                  class="bg-emerald-600 h-full rounded-full transition-all duration-500"
                   style="width: 0%"
                 ></div>
               </div>
 
               <div
-                class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-start gap-3"
+                class="bg-[#fdf1eb] border border-[#f2c8b3] rounded-xl p-3.5 flex items-start gap-3"
               >
                 <i
-                  class="fa-solid fa-triangle-exclamation text-amber-600 text-base mt-0.5"
+                  class="fa-solid fa-screwdriver-wrench text-[#c2592b] text-sm mt-0.5"
                 ></i>
                 <div class="text-xs">
-                  <p class="font-bold text-amber-900">
-                    Saran Perawatan Berkala Otomatis
+                  <p class="font-bold text-[#7c3415]">
+                    Rekomendasi Perawatan Berkala
                   </p>
-                  <p id="preventiveAdviceText" class="text-amber-800 mt-0.5">
-                    Belum ada riwayat servis tercatat. Klik "+ Daftarkan Nota"
-                    di bawah untuk menambahkan perangkat dan mendapatkan saran
-                    perawatan otomatis.
+                  <p id="preventiveAdviceText" class="text-[#9a441e] mt-0.5">
+                    Belum ada riwayat servis tercatat. Klik "+ Daftarkan Nota
+                    &amp; Buat QR" di bawah untuk menyimpan bukti nota dan
+                    mendapatkan pengingat perawatan otomatis.
                   </p>
                 </div>
               </div>
@@ -1156,22 +1506,22 @@
             <!-- DAFTAR PASSPORT DENGAN QR PASS -->
             <div id="passportList" class="space-y-3">
               <div
-                class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                class="bg-[#faf9f5] p-4 rounded-2xl border border-[#e5e2d9] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div class="flex items-center gap-3">
                   <div
-                    class="w-10 h-10 shrink-0 bg-white border border-slate-200 rounded-full flex items-center justify-center text-slate-700 text-lg"
+                    class="w-10 h-10 shrink-0 bg-white border border-[#e5e2d9] rounded-xl flex items-center justify-center text-[#134e4a] text-lg"
                   >
                     <i class="fa-solid fa-laptop"></i>
                   </div>
                   <div>
                     <h4
-                      class="font-bold text-slate-900 text-sm"
+                      class="font-bold text-zinc-900 text-sm"
                       id="passDeviceTitle"
                     >
                       Belum Ada Nota Terdaftar
                     </h4>
-                    <p class="text-[11px] text-slate-500" id="passDeviceDesc">
+                    <p class="text-[11px] text-zinc-500" id="passDeviceDesc">
                       Daftarkan nota servis pertama Anda untuk membuat QR
                       Passport
                     </p>
@@ -1179,7 +1529,7 @@
                 </div>
 
                 <div
-                  class="flex items-center justify-between sm:justify-end gap-3"
+                  class="flex items-center justify-between sm:justify-end gap-2.5"
                 >
                   <span
                     id="passStatusBadge"
@@ -1189,25 +1539,26 @@
                   </span>
                   <button
                     id="passQrBtn"
-                    class="hidden hover:text-blue-600 text-xs font-semibold flex items-center gap-1 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-sm"
+                    class="hidden bg-[#134e4a] hover:bg-[#0f3d3a] text-white text-xs font-semibold items-center gap-1.5 px-3.5 py-2 rounded-xl shadow-xs transition"
                   >
-                    <i class="fa-solid fa-qrcode"></i> QR Passport
+                    <i class="fa-solid fa-qrcode"></i> Buka QR Pass
                   </button>
                 </div>
               </div>
               <div id="passportHistory" class="space-y-2"></div>
             </div>
 
-            <!-- Tombol dipindah ke bawah kartu -->
+            <!-- Tombol Daftarkan Nota -->
             <button
               onclick="openAddPassportModal()"
-              class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-3 rounded-xl transition shadow-sm flex items-center justify-center gap-2"
+              class="w-full bg-[#134e4a] hover:bg-[#0f3d3a] text-white text-sm font-semibold px-4 py-3.5 rounded-xl transition shadow-sm flex items-center justify-center gap-2"
             >
-              <i class="fa-solid fa-plus text-xs"></i> Daftarkan Nota
+              <i class="fa-solid fa-plus text-amber-300"></i> Daftarkan Nota
+              &amp; Buat QR
             </button>
-            <p class="text-[11px] text-slate-400 text-center -mt-3">
-              impan bukti nota servis & masa garansi perangkatmu dalam QR
-              Passport digital.
+            <p class="text-[11px] text-zinc-500 text-center -mt-3">
+              Unggah foto nota fisik untuk membuat QR Passport dan pengingat
+              masa garansi.
             </p>
           </section>
         </main>
@@ -1215,36 +1566,38 @@
 
       <!-- Tab bar bawah (mobile) -->
       <nav
-        class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]"
+        class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#e5e2d9] shadow-[0_-4px_14px_rgba(24,24,27,0.06)]"
         style="padding-bottom: env(safe-area-inset-bottom)"
       >
         <div class="grid grid-cols-3 text-[11px] font-semibold">
           <a
             href="#aiEstimatorSection"
             data-nav="aiEstimatorSection"
-            class="flex flex-col items-center gap-1 py-2.5 text-slate-500"
+            class="flex flex-col items-center gap-1 py-2.5 text-zinc-500"
             ><i class="fa-solid fa-wand-magic-sparkles text-base"></i>AI
             Estimator</a
           >
           <a
             href="#shopsSection"
             data-nav="shopsSection"
-            class="flex flex-col items-center gap-1 py-2.5 text-slate-500"
+            class="flex flex-col items-center gap-1 py-2.5 text-zinc-500"
             ><i class="fa-solid fa-location-dot text-base"></i>Tempat Servis</a
           >
           <a
             href="#passportSection"
             data-nav="passportSection"
-            class="flex flex-col items-center gap-1 py-2.5 text-slate-500"
-            ><i class="fa-solid fa-heart-pulse text-base"></i>Passport</a
+            class="flex flex-col items-center gap-1 py-2.5 text-zinc-500"
+            ><i class="fa-solid fa-qrcode text-base"></i>QR Passport</a
           >
         </div>
       </nav>
 
       <footer
-        class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-400 mt-6"
+        class="bg-white border-t border-[#e5e2d9] py-6 text-center text-xs text-zinc-400 mt-6"
       >
-        <p>© 2026 RepairConnect. Sesi Terautentikasi Aman.</p>
+        <p class="font-mono-tech text-[11px]">
+          © 2026 RepairConnect • Digital Warranty &amp; Transparent Care
+        </p>
       </footer>
     </div>
 
@@ -1252,30 +1605,30 @@
     <!-- 4. PORTAL PEMILIK TOKO (VALIDASI NOTA)     -->
     <!-- ========================================== -->
     <div id="merchantDashboardView" class="hidden min-h-screen flex flex-col">
-      <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+      <header class="bg-white border-b border-[#e5e2d9] sticky top-0 z-40">
         <div
           class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between"
         >
           <div class="flex items-center gap-2.5">
             <div
-              class="bg-amber-500 text-white w-10 h-10 rounded-2xl flex items-center justify-center text-base"
+              class="bg-[#c2592b] text-white w-10 h-10 rounded-xl flex items-center justify-center text-base"
             >
               <i class="fa-solid fa-store"></i>
             </div>
             <div class="leading-tight">
-              <span class="font-extrabold text-sm text-slate-900 block"
+              <span class="font-extrabold text-sm text-zinc-900 block"
                 >Portal Mitra Toko</span
               >
               <span
                 id="merchantShopLabel"
-                class="text-[11px] text-amber-700 font-semibold"
+                class="text-[11px] text-[#c2592b] font-semibold"
                 >-</span
               >
             </div>
           </div>
           <button
             onclick="merchantLogout()"
-            class="bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-500 text-xs font-semibold px-3 py-2 rounded-xl transition border border-slate-200 flex items-center gap-1.5"
+            class="bg-[#faf9f5] hover:bg-rose-50 hover:text-rose-600 text-zinc-600 text-xs font-semibold px-3 py-2 rounded-xl transition border border-[#e5e2d9] flex items-center gap-1.5"
           >
             <i class="fa-solid fa-right-from-bracket"></i> Keluar
           </button>
@@ -1284,12 +1637,12 @@
 
       <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 space-y-5">
         <div
-          class="bg-white rounded-3xl border border-slate-200/80 border-l-4 border-l-amber-500 shadow-sm p-6"
+          class="rc-surface-card rounded-3xl border-l-4 border-l-[#c2592b] p-6"
         >
-          <h1 class="text-xl font-extrabold text-slate-900">
-            Validasi Nota & Garansi
+          <h1 class="text-xl font-extrabold text-zinc-900">
+            Validasi Nota &amp; Garansi
           </h1>
-          <p class="text-xs text-slate-500 mt-1">
+          <p class="text-xs text-zinc-500 mt-1">
             Periksa pengajuan nota dari pelanggan, tentukan masa garansi sesuai
             SOP toko Anda, lalu terbitkan QR Passport.
           </p>
@@ -1319,44 +1672,43 @@
     <!-- MODAL PENGATURAN AKUN -->
     <div
       id="profileModal"
-      class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
+      class="hidden fixed inset-0 bg-zinc-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
     >
       <div
-        class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 relative shadow-2xl my-auto"
+        class="bg-white w-full max-w-md rounded-3xl border border-[#e5e2d9] p-6 space-y-4 relative shadow-2xl my-auto"
       >
         <button
           onclick="closeProfileModal()"
-          class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"
+          class="absolute top-4 right-4 text-zinc-400 hover:text-zinc-700"
         >
           <i class="fa-solid fa-xmark"></i>
         </button>
-        <h3 class="font-bold text-slate-900 text-base">Pengaturan Akun</h3>
+        <h3 class="font-bold text-zinc-900 text-base">Pengaturan Akun</h3>
         <form onsubmit="saveProfile(event)" class="space-y-3 text-xs">
           <div>
-            <label class="font-bold text-slate-700 block mb-1"
+            <label class="font-bold text-zinc-700 block mb-1"
               >Nama Lengkap</label
             >
             <input type="text" id="profName" required class="rc-field" />
           </div>
           <div>
-            <label class="font-bold text-slate-700 block mb-1"
+            <label class="font-bold text-zinc-700 block mb-1"
               >Nomor WhatsApp</label
             >
             <input type="tel" id="profPhone" required class="rc-field" />
           </div>
           <div class="hidden">
-            <label class="font-bold text-slate-700 block mb-1">Email</label>
+            <label class="font-bold text-zinc-700 block mb-1">Email</label>
             <input type="email" id="profEmail" class="rc-field" />
           </div>
 
-          <div class="hidden border-t border-slate-100 pt-3 space-y-3">
-            <p class="font-bold text-slate-800">
-              <i class="fa-solid fa-key text-blue-600 mr-1"></i>
+          <div class="hidden border-t border-zinc-100 pt-3 space-y-3">
+            <p class="font-bold text-zinc-800">
+              <i class="fa-solid fa-key text-[#134e4a] mr-1"></i>
               <span id="profPwTitle">Buat Password</span>
-              <span class="font-normal text-slate-400">(opsional)</span>
             </p>
             <div id="profOldPwBox" class="hidden">
-              <label class="font-bold text-slate-700 block mb-1"
+              <label class="font-bold text-zinc-700 block mb-1"
                 >Password Lama</label
               >
               <input
@@ -1367,7 +1719,7 @@
               />
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1"
+              <label class="font-bold text-zinc-700 block mb-1"
                 >Password Baru</label
               >
               <input
@@ -1379,7 +1731,7 @@
               />
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1"
+              <label class="font-bold text-zinc-700 block mb-1"
                 >Ulangi Password Baru</label
               >
               <input
@@ -1398,7 +1750,7 @@
 
           <button
             type="submit"
-            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition"
+            class="w-full bg-[#134e4a] hover:bg-[#0f3d3a] text-white font-semibold py-3 rounded-xl transition"
           >
             Simpan Perubahan
           </button>
@@ -1407,46 +1759,52 @@
             onclick="deleteAccount()"
             class="w-full text-rose-600 hover:bg-rose-50 font-semibold py-2.5 rounded-xl transition border border-rose-200"
           >
-            Hapus Akun & Data di Perangkat Ini
+            Hapus Akun &amp; Data di Perangkat Ini
           </button>
         </form>
       </div>
     </div>
 
-    <!-- MODAL AJUKAN NOTA (divalidasi toko) -->
-    <!-- MODAL AJUKAN NOTA -->
+    <!-- MODAL INPUT DATA GARANSI & NOTA BARU -->
     <div
       id="addPassportModal"
-      class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      class="hidden fixed inset-0 bg-zinc-950/65 backdrop-blur-sm z-50 flex items-center justify-center p-4"
     >
       <div
-        class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 relative shadow-2xl max-h-[90vh] overflow-y-auto"
+        class="bg-white w-full max-w-md rounded-3xl border border-[#e5e2d9] p-6 space-y-4 relative shadow-2xl max-h-[92vh] overflow-y-auto animate-in"
       >
         <button
           onclick="closeAddPassportModal()"
-          class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"
+          class="absolute top-4 right-4 text-zinc-400 hover:text-zinc-700 w-8 h-8 rounded-lg hover:bg-[#f6f5f0] flex items-center justify-center"
         >
           <i class="fa-solid fa-xmark"></i>
         </button>
 
-        <h3 class="font-bold text-slate-900 text-base">
-          Input Data Garansi & Nota Baru
-        </h3>
-        <form onsubmit="handleSavePassport(event)" class="space-y-3 text-xs">
+        <div>
+          <span
+            class="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[#134e4a] bg-[#e6f2f1] px-2.5 py-1 rounded-md"
+            >NEW WARRANTY RECORD</span
+          >
+          <h3 class="font-bold text-zinc-900 text-base mt-2">
+            Input Data Garansi &amp; Nota Baru
+          </h3>
+        </div>
+
+        <form onsubmit="handleSavePassport(event)" class="space-y-3.5 text-xs">
           <div>
-            <label class="font-bold text-slate-700 block mb-1"
-              >Nama Perangkat & Tipe</label
+            <label class="font-bold text-zinc-700 block mb-1"
+              >Nama Perangkat &amp; Tipe</label
             >
             <input
               type="text"
               id="newPassName"
               required
-              placeholder="Contoh: MacBook Air M1"
+              placeholder="Contoh: Lenovo IdeaPad Slim 3 / iPhone 13"
               class="rc-field"
             />
           </div>
           <div>
-            <label class="font-bold text-slate-700 block mb-1"
+            <label class="font-bold text-zinc-700 block mb-1"
               >Nama Tempat Servis</label
             >
             <input
@@ -1454,25 +1812,25 @@
               id="newPassShop"
               list="verifiedPassportShops"
               required
-              placeholder="Contoh: Laksana Komputer / IBGADGETSTORE"
+              placeholder="Contoh: Triple D Gadget Care / Laksana Komputer"
               class="rc-field"
             />
             <datalist id="verifiedPassportShops"></datalist>
           </div>
           <div>
-            <label class="font-bold text-slate-700 block mb-1"
+            <label class="font-bold text-zinc-700 block mb-1"
               >Detail Pengerjaan Komponen</label
             >
             <input
               type="text"
               id="newPassDetail"
               required
-              placeholder="Contoh: Ganti Baterai Original"
+              placeholder="Contoh: Ganti LCD Original &amp; Pembersihan Fan"
               class="rc-field"
             />
           </div>
           <div>
-            <label class="font-bold text-slate-700 block mb-1"
+            <label class="font-bold text-zinc-700 block mb-1"
               >Masa Garansi Servis</label
             >
             <select
@@ -1507,29 +1865,37 @@
               class="hidden mt-2 rc-field"
             />
           </div>
+
+          <!-- Input Foto Nota -->
           <div>
-            <label class="font-bold text-slate-700 block mb-1"
+            <label class="font-bold text-zinc-700 block mb-1"
               >Foto Bukti Nota Fisik / Kwitansi</label
             >
             <input
               type="file"
               id="newPassReceipt"
               accept="image/*"
-              required
               onchange="previewReceiptImage(event)"
-              class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-600 hover:file:bg-blue-100"
+              class="w-full text-xs text-zinc-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border file:border-[#134e4a]/25 file:text-xs file:font-bold file:bg-[#e6f2f1] file:text-[#134e4a] hover:file:bg-[#d5eae8] cursor-pointer"
             />
-            <img
-              id="receiptPreviewImg"
-              class="hidden mt-2 w-full h-20 object-cover rounded-xl border border-slate-200"
-              alt="Preview Nota"
-            />
+            <div
+              id="receiptPreviewWrapper"
+              class="hidden mt-2.5 rounded-2xl border border-[#e5e2d9] bg-[#faf9f5] p-2"
+            >
+              <img
+                id="receiptPreviewImg"
+                class="w-full max-h-40 object-contain rounded-xl"
+                alt="Preview Nota"
+              />
+            </div>
           </div>
+
           <button
             type="submit"
-            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition mt-2"
+            class="w-full bg-[#134e4a] hover:bg-[#0f3d3a] text-white font-semibold py-3 rounded-xl transition mt-2 shadow-sm flex items-center justify-center gap-2"
           >
-            Simpan QR Passport
+            <i class="fa-solid fa-qrcode"></i>
+            <span>Simpan &amp; Terbitkan QR Passport</span>
           </button>
         </form>
       </div>
@@ -1538,131 +1904,171 @@
     <!-- MODAL DISPLAY DYNAMIC QR CODE -->
     <div
       id="qrModal"
-      class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      class="hidden fixed inset-0 bg-zinc-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
     >
       <div
-        class="bg-white w-full max-w-sm rounded-2xl p-6 text-center space-y-3 relative max-h-[90vh] overflow-y-auto"
+        class="bg-white w-full max-w-sm rounded-3xl border border-[#e5e2d9] overflow-hidden shadow-2xl relative max-h-[92vh] overflow-y-auto animate-in"
       >
-        <button
-          onclick="closeQrModal()"
-          class="absolute top-3 right-3 text-slate-400 hover:text-slate-600 p-2"
-        >
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-
-        <h3 class="font-bold text-slate-900 text-base">
-          QR Passport Digital Official
-        </h3>
-
-        <div
-          class="bg-slate-100 p-4 rounded-2xl inline-block border border-slate-200"
-        >
-          <div id="qrcodeCanvas" class="flex justify-center"></div>
+        <div class="bg-[#134e4a] text-white px-6 pt-5 pb-4 text-left relative">
+          <button
+            onclick="closeQrModal()"
+            class="absolute top-3.5 right-3.5 text-teal-200 hover:text-white w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <span
+            class="font-mono-tech text-[10px] uppercase tracking-widest text-emerald-200 block"
+            >REPAIRCONNECT OFFICIAL</span
+          >
+          <h3 class="font-display font-extrabold text-lg mt-0.5">
+            QR Warranty Passport
+          </h3>
         </div>
 
-        <p class="text-xs font-bold text-slate-800" id="qrPassCode">
-          ID: Belum Ada Nota
-        </p>
+        <div class="p-6 text-center space-y-3">
+          <div
+            class="bg-[#faf9f5] p-4 rounded-2xl inline-block border border-[#e5e2d9] shadow-xs"
+          >
+            <div id="qrcodeCanvas" class="flex justify-center"></div>
+          </div>
 
-        <p id="qrModalShopName" class="text-xs font-semibold text-blue-600">
-          Lokasi Servis: -
-        </p>
-        <div class="pt-1">
-          <img
-            id="qrModalReceiptPreview"
-            class="hidden mx-auto w-full max-h-40 object-contain rounded-xl border border-slate-200 bg-slate-50 p-1"
-            alt="Bukti Foto Nota Servis"
-          />
+          <div>
+            <p
+              class="font-mono-tech text-xs font-bold text-zinc-900 bg-[#f6f5f0] border border-[#e5e2d9] inline-block px-3 py-1 rounded-lg"
+              id="qrPassCode"
+            >
+              ID: Belum Ada Nota
+            </p>
+            <p
+              id="qrModalShopName"
+              class="text-xs font-bold text-[#134e4a] mt-2"
+            >
+              Lokasi Servis: -
+            </p>
+            <p id="qrModalDeviceInfo" class="text-[11px] text-zinc-500 mt-0.5">
+              -
+            </p>
+          </div>
+
+          <div class="rc-ticket-divider"></div>
+
+          <div class="pt-1">
+            <img
+              id="qrModalReceiptPreview"
+              class="hidden mx-auto w-full max-h-40 object-contain rounded-xl border border-[#e5e2d9] bg-[#faf9f5] p-1.5 cursor-zoom-in"
+              alt="Bukti Nota"
+            />
+          </div>
         </div>
       </div>
     </div>
 
+    <!-- MODAL SERTIFIKAT VERIFIKASI SAAT QR DIPINDAI -->
     <div
       id="passportCertificateModal"
-      class="hidden fixed inset-0 z-[80] bg-slate-900/75 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto"
+      class="hidden fixed inset-0 z-[80] bg-zinc-950/75 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="certificateTitle"
     >
       <article
-        class="my-auto w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        class="my-auto w-full max-w-md overflow-hidden rounded-3xl border border-[#e5e2d9] bg-white shadow-2xl animate-in"
       >
-        <header class="bg-blue-700 p-5 text-white">
+        <header class="bg-[#134e4a] p-6 text-white">
           <div class="flex items-center justify-between gap-3">
             <p
-              class="rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold uppercase"
+              class="font-mono-tech rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider"
             >
-              Nota & Sertifikat Garansi
+              Nota &amp; Sertifikat Garansi
             </p>
             <span
+              id="certificateStatusBadge"
               class="rounded-full bg-emerald-300 px-2.5 py-1 text-[10px] font-extrabold text-emerald-950"
               >✓ TERVERIFIKASI</span
             >
           </div>
-          <h2 id="certificateCode" class="mt-4 text-xl font-extrabold">
+          <h2
+            id="certificateCode"
+            class="font-mono-tech mt-4 text-xl font-bold tracking-tight"
+          >
             ID: RC-PASS-
           </h2>
-          <p id="certificateTitle" class="mt-1 text-xs text-blue-100">
+          <p id="certificateTitle" class="mt-1 text-xs text-teal-100/85">
             RepairConnect Digital Warranty Passport
           </p>
         </header>
-        <div class="space-y-1 px-5 py-4 text-sm">
+
+        <div class="space-y-1 px-6 py-5 text-sm">
           <div
-            class="flex justify-between gap-4 border-b border-slate-100 py-2.5"
+            class="flex justify-between gap-4 border-b border-[#e5e2d9] py-2.5"
           >
-            <span class="text-slate-500">Mitra Bengkel</span
-            ><strong id="certificateShop" class="text-right text-slate-800"
+            <span class="text-zinc-500">Mitra Bengkel</span
+            ><strong id="certificateShop" class="text-right text-zinc-900"
               >-</strong
             >
           </div>
           <div
-            class="flex justify-between gap-4 border-b border-slate-100 py-2.5"
+            class="flex justify-between gap-4 border-b border-[#e5e2d9] py-2.5"
           >
-            <span class="text-slate-500">Perangkat</span
-            ><strong id="certificateDevice" class="text-right text-slate-800"
+            <span class="text-zinc-500">Perangkat</span
+            ><strong id="certificateDevice" class="text-right text-zinc-900"
               >-</strong
             >
           </div>
           <div
-            class="flex justify-between gap-4 border-b border-slate-100 py-2.5"
+            class="flex justify-between gap-4 border-b border-[#e5e2d9] py-2.5"
           >
-            <span class="text-slate-500">Tindakan Servis</span
-            ><strong id="certificateService" class="text-right text-slate-800"
+            <span class="text-zinc-500">Tindakan Servis</span
+            ><strong id="certificateService" class="text-right text-zinc-900"
               >-</strong
             >
           </div>
           <div
-            class="flex justify-between gap-4 border-b border-slate-100 py-2.5"
+            class="flex justify-between gap-4 border-b border-[#e5e2d9] py-2.5"
           >
-            <span class="text-slate-500">Masa Berlaku</span
+            <span class="text-zinc-500">Tanggal Terbit</span
+            ><strong
+              id="certificateIssuedDate"
+              class="font-mono-tech text-xs text-right text-zinc-700"
+              >-</strong
+            >
+          </div>
+          <div
+            class="flex justify-between gap-4 border-b border-[#e5e2d9] py-2.5"
+          >
+            <span class="text-zinc-500">Masa Berlaku</span
             ><strong
               id="certificateWarranty"
               class="text-right text-emerald-700"
               >-</strong
             >
           </div>
-          <div class="pt-3">
-            <p class="mb-2 text-xs font-bold text-slate-500">
+
+          <div class="rc-ticket-divider"></div>
+
+          <div class="pt-1">
+            <p class="mb-2 text-xs font-bold text-zinc-600">
               Lampiran Bukti Nota / Kondisi Perangkat
             </p>
             <img
               id="certificateReceipt"
               alt="Bukti Nota"
-              class="hidden mx-auto max-h-56 cursor-zoom-in rounded-xl border border-slate-200 object-contain"
+              class="hidden mx-auto max-h-56 cursor-zoom-in rounded-2xl border border-[#e5e2d9] bg-[#faf9f5] p-1.5 object-contain"
             />
             <p
               id="certificateNoReceipt"
-              class="hidden rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-center text-xs text-slate-500"
+              class="hidden rounded-xl border border-dashed border-[#d4cfc2] bg-[#faf9f5] p-3.5 text-center text-xs text-zinc-500"
             >
-              Foto lampiran tersedia pada perangkat tempat nota disimpan.
+              Foto lampiran tersimpan pada perangkat pemilik nota. Pastikan ID
+              sertifikat cocok dengan arsip transaksi bengkel.
             </p>
           </div>
           <button
             type="button"
             onclick="closePassportCertificate()"
-            class="mt-3 w-full rounded-xl bg-slate-900 py-3 text-sm font-bold text-white hover:bg-slate-800"
+            class="mt-4 w-full rounded-xl bg-[#134e4a] py-3 text-sm font-bold text-white hover:bg-[#0f3d3a] transition"
           >
-            Tutup & Masuk ke Aplikasi
+            Tutup &amp; Masuk ke Aplikasi
           </button>
         </div>
       </article>
@@ -1671,30 +2077,30 @@
     <!-- MODAL FORM PENDAFTARAN MITRA B2B MANDIRI -->
     <div
       id="merchantAuthModal"
-      class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4"
+      class="hidden fixed inset-0 bg-zinc-950/75 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto"
     >
       <div
-        class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 sm:p-8 space-y-5 relative"
+        class="bg-white w-full max-w-md rounded-3xl border border-[#e5e2d9] shadow-2xl p-6 sm:p-8 space-y-5 relative my-auto"
       >
         <button
           onclick="closeMerchantAuthModal()"
-          class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-2"
+          class="absolute top-4 right-4 text-zinc-400 hover:text-zinc-700 p-2"
         >
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
 
         <div class="text-center">
           <div
-            class="inline-flex bg-amber-500 text-white w-12 h-12 items-center justify-center rounded-2xl text-xl mb-2"
+            class="inline-flex bg-[#c2592b] text-white w-12 h-12 items-center justify-center rounded-2xl text-xl mb-2"
           >
             <i class="fa-solid fa-store"></i>
           </div>
-          <h3 class="text-xl font-bold text-slate-900">
+          <h3 class="text-xl font-extrabold text-zinc-900">
             Gabung Mitra RepairConnect
           </h3>
-          <p class="text-xs text-slate-500 mt-1">
-            Daftarkan toko servis Anda untuk tampil di rekomendasi utama
-            pelanggan
+          <p class="text-xs text-zinc-500 mt-1">
+            Daftarkan bengkel servis Anda untuk tampil sebagai Mitra
+            Terverifikasi
           </p>
         </div>
 
@@ -1704,7 +2110,7 @@
           class="space-y-3.5 text-xs"
         >
           <div>
-            <label class="block font-bold text-slate-700 mb-1"
+            <label class="block font-bold text-zinc-700 mb-1"
               >Nama Toko Servis</label
             >
             <input
@@ -1718,7 +2124,7 @@
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block font-bold text-slate-700 mb-1"
+              <label class="block font-bold text-zinc-700 mb-1"
                 >Kota / Kabupaten</label
               >
               <input
@@ -1729,9 +2135,7 @@
               />
             </div>
             <div>
-              <label class="block font-bold text-slate-700 mb-1"
-                >Provinsi</label
-              >
+              <label class="block font-bold text-zinc-700 mb-1">Provinsi</label>
               <input
                 type="text"
                 id="regShopProvince"
@@ -1742,7 +2146,7 @@
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 mb-1"
+            <label class="block font-bold text-zinc-700 mb-1"
               >Alamat Lengkap</label
             >
             <input
@@ -1754,7 +2158,7 @@
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 mb-1"
+            <label class="block font-bold text-zinc-700 mb-1"
               >Link / Alamat Google Maps Toko</label
             >
             <input
@@ -1768,7 +2172,7 @@
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block font-bold text-slate-700 mb-1"
+              <label class="block font-bold text-zinc-700 mb-1"
                 >Latitude (opsional)</label
               >
               <input
@@ -1780,7 +2184,7 @@
               />
             </div>
             <div>
-              <label class="block font-bold text-slate-700 mb-1"
+              <label class="block font-bold text-zinc-700 mb-1"
                 >Longitude (opsional)</label
               >
               <input
@@ -1793,21 +2197,64 @@
             </div>
           </div>
 
+          <div class="mb-3">
+            <label
+              for="regMerchantEmail"
+              class="block text-sm font-medium text-stone-700 mb-1"
+            >
+              Email Aktif Toko / Pemilik <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="email"
+              id="regMerchantEmail"
+              required
+              placeholder="contoh: bengkel@gmail.com"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:border-teal-800"
+            />
+            <p class="text-xs text-stone-500 mt-1">
+              Digunakan untuk menerima kode OTP jika lupa PIN.
+            </p>
+          </div>
+
           <div>
-            <label class="block font-bold text-slate-700 mb-1"
+            <label
+              for="regMerchantPin"
+              class="block text-xs font-bold text-zinc-700 mb-1.5"
+            >
+              Buat PIN Login Mitra (6 Digit)
+              <span class="text-rose-600">*</span>
+            </label>
+            <input
+              id="regMerchantPin"
+              type="password"
+              inputmode="numeric"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              required
+              placeholder="Contoh: 123456"
+              class="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm font-mono tracking-widest focus:border-[#134e4a] focus:outline-none"
+            />
+            <p class="text-[11px] text-zinc-500 mt-1">
+              Digunakan untuk masuk ke Portal Mitra setelah akun diverifikasi
+              Admin.
+            </p>
+          </div>
+
+          <div>
+            <label class="block font-bold text-zinc-700 mb-1"
               >Spesialisasi Servis</label
             >
             <select id="regShopSpec" class="rc-field">
               <option value="Servis Laptop Spesialis">Laptop / Notebook</option>
               <option value="Servis HP & Tablet">Smartphone / Tablet</option>
               <option value="Servis Laptop & Smartphone">
-                Laptop & Smartphone (Keduanya)
+                Laptop &amp; Smartphone (Keduanya)
               </option>
             </select>
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 mb-1"
+            <label class="block font-bold text-zinc-700 mb-1"
               >Nomor WhatsApp Business Toko</label
             >
             <input
@@ -1820,9 +2267,9 @@
           </div>
 
           <div
-            class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-800 leading-tight"
+            class="bg-[#fdf1eb] border border-[#f2c8b3] rounded-xl p-3 text-[11px] text-[#9a441e] leading-tight"
           >
-            <i class="fa-solid fa-circle-info text-amber-600 mr-1"></i>
+            <i class="fa-solid fa-circle-info text-[#c2592b] mr-1"></i>
             Formulir akan tersimpan di website dengan status menunggu. Setelah
             dikirim, Anda dapat menghubungi Admin untuk konfirmasi aktivasi
             badge Mitra Terverifikasi.
@@ -1830,7 +2277,7 @@
 
           <button
             type="submit"
-            class="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold py-3 rounded-xl transition shadow-md flex items-center justify-center gap-2 text-sm"
+            class="w-full bg-[#c2592b] hover:bg-[#a6481f] text-white font-semibold py-3 rounded-xl transition shadow-md flex items-center justify-center gap-2 text-sm"
           >
             <i class="fa-solid fa-paper-plane"></i>
             <span>Kirim Form</span>
@@ -1839,36 +2286,37 @@
       </div>
     </div>
 
+    <!-- MODAL KONFIRMASI PENDAFTARAN MITRA -->
     <div
       id="merchantConfirmModal"
-      class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[60] items-center justify-center p-4"
+      class="hidden fixed inset-0 bg-zinc-950/70 backdrop-blur-sm z-[60] items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="merchantConfirmTitle"
     >
       <div
-        class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 text-center relative"
+        class="bg-white w-full max-w-sm rounded-3xl border border-[#e5e2d9] shadow-2xl p-6 text-center relative"
       >
         <button
           type="button"
           onclick="closeMerchantConfirmModal()"
-          class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 w-9 h-9 rounded-lg hover:bg-slate-100"
+          class="absolute top-3 right-3 text-zinc-400 hover:text-zinc-700 w-9 h-9 rounded-lg hover:bg-[#f6f5f0]"
           aria-label="Tutup konfirmasi"
         >
           <i class="fa-solid fa-xmark"></i>
         </button>
         <div
-          class="mx-auto w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 grid place-items-center text-xl"
+          class="mx-auto w-12 h-12 rounded-2xl bg-[#e6f2f1] text-[#134e4a] grid place-items-center text-xl"
         >
           <i class="fa-solid fa-circle-check"></i>
         </div>
         <h3
           id="merchantConfirmTitle"
-          class="mt-4 text-lg font-extrabold text-slate-900"
+          class="mt-4 text-lg font-extrabold text-zinc-900"
         >
           Formulir Terkirim
         </h3>
-        <p id="merchantConfirmMessage" class="mt-2 text-sm text-slate-600">
+        <p id="merchantConfirmMessage" class="mt-2 text-sm text-zinc-600">
           Pendaftaran tersimpan di website dengan status
           <strong>Pending</strong>. Hubungi admin untuk konfirmasi sebelum badge
           Mitra Terverifikasi diaktifkan.
@@ -1879,7 +2327,7 @@
           target="_blank"
           rel="noopener"
           onclick="closeMerchantConfirmModal()"
-          class="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold py-3 transition"
+          class="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold py-3 transition"
         >
           <i class="fa-brands fa-whatsapp text-base"></i>
           Hubungi Admin untuk Konfirmasi
@@ -1887,7 +2335,7 @@
         <button
           type="button"
           onclick="closeMerchantConfirmModal()"
-          class="mt-2 w-full rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold py-2.5"
+          class="mt-2 w-full rounded-xl border border-[#d4cfc2] hover:bg-[#faf9f5] text-zinc-600 text-xs font-semibold py-2.5"
         >
           Nanti
         </button>
@@ -1911,7 +2359,6 @@
     <script src="data/merchantStore.js"></script>
     <script src="config.js"></script>
     <script src="script.js"></script>
-    <!-- REVISI: dimuat setelah script.js agar fungsi tertentu diperbarui tanpa mengubah file utama -->
     <script src="app-controller.js"></script>
     <script src="mitra-auth-popup.js"></script>
   </body>
