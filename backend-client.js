@@ -297,52 +297,51 @@ window.RCBackend = {
     return { leads: leadsRes.data || [], warranties: qrRes.data || [] };
   },
 
-  async confirmCustomerArrivalAndIssueQR(payload) {
-    let leadPhone = payload.customerPhone
-      ? normalizePhone62(payload.customerPhone)
-      : null;
+  async updateWarrantyPass(passId, payload) {
+    if (!passId) throw new Error("ID sertifikat garansi tidak ditemukan.");
 
-    if (payload.leadId) {
-      const { data: leadRow } = await sb
-        .from("merchant_leads")
-        .update({ status: "Sudah Datang" })
-        .eq("id", payload.leadId)
-        .select()
-        .maybeSingle();
-      if (!leadPhone && leadRow?.customer_phone) {
-        leadPhone = normalizePhone62(leadRow.customer_phone);
-      }
-    }
-
-    const qrCodeId = `RC-QR-${Date.now().toString(36).toUpperCase()}`;
-    const baseInsert = {
-      qr_code_id: qrCodeId,
-      merchant_id: payload.merchantId,
+    const updates = {
       customer_name: payload.customerName,
       device_model: payload.deviceModel,
       repair_detail: payload.repairDetail,
-      warranty_months: Number(payload.warrantyMonths) || 1,
+      warranty_months: Math.max(
+        1,
+        Math.round(Number(payload.warrantyMonths) || 1),
+      ),
       total_cost: Number(payload.totalCost) || 0,
     };
 
-    let { data, error } = await sb
-      .from("warranty_passes")
-      .insert([{ ...baseInsert, customer_phone: leadPhone }])
-      .select()
-      .single();
-
-    if (error && /customer_phone/i.test(error.message || "")) {
-      const retry = await sb
-        .from("warranty_passes")
-        .insert([baseInsert])
-        .select()
-        .single();
-      data = retry.data;
-      error = retry.error;
+    let query = sb.from("warranty_passes").update(updates).eq("id", passId);
+    if (payload.merchantId) {
+      query = query.eq("merchant_id", payload.merchantId);
     }
 
-    if (error) throw error;
+    const { data, error } = await query.select().single();
+    if (error) {
+      throw new Error(
+        error.message ||
+          "Gagal memperbarui sertifikat garansi (cek izin UPDATE di database).",
+      );
+    }
     return data;
+  },
+
+  async deleteWarrantyPass(passId, merchantId) {
+    if (!passId) throw new Error("ID sertifikat garansi tidak ditemukan.");
+
+    let query = sb.from("warranty_passes").delete().eq("id", passId);
+    if (merchantId) {
+      query = query.eq("merchant_id", merchantId);
+    }
+
+    const { error } = await query;
+    if (error) {
+      throw new Error(
+        error.message ||
+          "Gagal menghapus sertifikat garansi (cek izin DELETE di database).",
+      );
+    }
+    return true;
   },
 
   // 5. Ambil Sertifikat Garansi QR untuk Dashboard Pelanggan & Scan QR

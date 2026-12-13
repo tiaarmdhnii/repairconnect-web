@@ -295,8 +295,83 @@
     );
   }
 
-  function renderPassportRows() {
-    const records = collectPassportHistory();
+  async function fetchCloudPassports() {
+    if (!window.RCBackend?.sb) return [];
+    try {
+      const { data, error } = await window.RCBackend.sb
+        .from("warranty_passes")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.warn("Gagal memuat warranty_passes:", error.message);
+        return [];
+      }
+
+      return (Array.isArray(data) ? data : []).map((row) => {
+        const linkedMerchant = cachedShops.find(
+          (s) => String(s.id) === String(row.merchant_id || ""),
+        );
+        const rawStatus = String(row.status || "active").toLowerCase();
+        const normalizedStatus =
+          rawStatus === "revoked" || rawStatus === "rejected"
+            ? "rejected"
+            : rawStatus === "pending"
+              ? "pending"
+              : "active";
+
+        return {
+          id: String(row.id || row.pass_code || row.code || Math.random()),
+          code: row.pass_code || row.qr_code || row.code || "",
+          deviceName:
+            row.device_name ||
+            row.device_model ||
+            row.device ||
+            "Perangkat Servis",
+          shopName:
+            row.merchant_name ||
+            row.shop_name ||
+            linkedMerchant?.name ||
+            "Mitra Terverifikasi",
+          detail:
+            row.service_detail ||
+            row.repair_detail ||
+            row.issue_description ||
+            row.detail ||
+            (row.customer_name
+              ? `Pelanggan: ${row.customer_name}`
+              : "Garansi Digital QR"),
+          warrantyDays: row.warranty_days || row.duration_days || null,
+          status: normalizedStatus,
+          kind: "QR Passport Cloud",
+          createdAt: row.created_at
+            ? new Date(row.created_at).getTime()
+            : Date.now(),
+        };
+      });
+    } catch (err) {
+      console.warn("Error membaca warranty_passes:", err);
+      return [];
+    }
+  }
+
+  async function renderPassportRows() {
+    const cloudRecords = await fetchCloudPassports();
+    const localRecords = collectPassportHistory();
+
+    const mergedMap = new Map();
+    [...cloudRecords, ...localRecords].forEach((record) => {
+      const key =
+        record.code ||
+        record.id ||
+        `${record.deviceName}|${record.shopName}|${record.createdAt}`;
+      if (!mergedMap.has(key)) mergedMap.set(key, record);
+    });
+
+    const records = [...mergedMap.values()].sort(
+      (a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0),
+    );
+
     $("passportCount").textContent = `${records.length} catatan`;
     $("passportRows").innerHTML = records.length
       ? records
@@ -313,12 +388,23 @@
                 : state === "Ditolak"
                   ? "text-rose-700"
                   : "text-amber-700";
-            return `<article class="border border-slate-200 rounded-lg p-3 flex items-start justify-between gap-3"><div class="min-w-0"><p class="font-bold text-slate-800 truncate">${escapeHtml(record.deviceName || "Perangkat tidak dicatat")}</p><p class="text-[11px] text-slate-600 mt-1 truncate">${escapeHtml(record.shopName || "Nama toko tidak dicatat")} · ${escapeHtml(record.detail || "Detail servis tidak dicatat")}</p><p class="text-[10px] text-slate-400 mt-1">${escapeHtml(record.kind)} · ${escapeHtml(dateText(record.createdAt))}</p></div><div class="shrink-0 text-right"><p class="text-[10px] font-bold ${stateClass}">${state}</p><p class="text-[10px] text-slate-500 mt-1">${record.warrantyDays ? `${escapeHtml(record.warrantyDays)} hari garansi` : escapeHtml(record.code || "")}</p></div></article>`;
+            const cloudBadge =
+              record.kind === "QR Passport Cloud"
+                ? '<span class="ml-1.5 inline-block rounded bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700">Cloud</span>'
+                : "";
+            return `<article class="border border-slate-200 rounded-lg p-3 flex items-start justify-between gap-3"><div class="min-w-0"><p class="font-bold text-slate-800 truncate">${escapeHtml(record.deviceName || "Perangkat tidak dicatat")}${cloudBadge}</p><p class="text-[11px] text-slate-600 mt-1 truncate">${escapeHtml(record.shopName || "Nama toko tidak dicatat")} · ${escapeHtml(record.detail || "Detail servis tidak dicatat")}</p><p class="text-[10px] text-slate-400 mt-1">${escapeHtml(record.kind)} · ${escapeHtml(dateText(record.createdAt))}</p></div><div class="shrink-0 text-right"><p class="text-[10px] font-bold ${stateClass}">${state}</p><p class="text-[10px] text-slate-500 mt-1">${record.warrantyDays ? `${escapeHtml(record.warrantyDays)} hari garansi` : escapeHtml(record.code || "")}</p></div></article>`;
           })
           .join("")
-      : '<p class="py-8 text-center text-xs text-slate-500">Belum ada riwayat nota digital di browser ini.</p>';
+      : '<p class="py-8 text-center text-xs text-slate-500">Belum ada riwayat nota digital tersimpan.</p>';
   }
 
+  async function renderAll() {
+    const shops = await fetchAllShops();
+    renderStats(shops);
+    renderCityFilter(shops);
+    renderMerchantRows(shops);
+    await renderPassportRows();
+  }
   async function renderAll() {
     const shops = await fetchAllShops();
     renderStats(shops);
@@ -635,6 +721,23 @@
       },
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },
     );
+  }
+
+  const toggleAdminPinBtn = $("toggleAdminPin");
+  const adminPinInput = $("adminPin");
+
+  if (toggleAdminPinBtn && adminPinInput) {
+    toggleAdminPinBtn.addEventListener("click", () => {
+      const isHidden = adminPinInput.type === "password";
+      adminPinInput.type = isHidden ? "text" : "password";
+      toggleAdminPinBtn.setAttribute(
+        "aria-label",
+        isHidden ? "Sembunyikan PIN" : "Tampilkan PIN",
+      );
+      toggleAdminPinBtn.innerHTML = isHidden
+        ? '<i class="fa-solid fa-eye-slash text-sm"></i>'
+        : '<i class="fa-solid fa-eye text-sm"></i>';
+    });
   }
 
   $("loginForm").addEventListener("submit", (event) => {

@@ -207,7 +207,7 @@
             >
             <span
               class="font-mono-tech text-[9px] text-[#134e4a] font-semibold tracking-wider uppercase block mt-0.5"
-              >Admin Console</span
+              >Dashboard Admin</span
             >
           </div>
         </a>
@@ -231,16 +231,26 @@
         <form id="loginForm" class="mt-6 space-y-4">
           <label class="block text-xs font-bold text-zinc-700" for="adminPin">
             PIN Admin
-            <input
-              id="adminPin"
-              class="admin-input font-mono-tech text-base tracking-[0.25em] mt-1.5"
-              type="password"
-              inputmode="numeric"
-              autocomplete="current-password"
-              maxlength="12"
-              placeholder="••••••"
-              required
-            />
+            <div class="relative mt-1.5">
+              <input
+                id="adminPin"
+                class="admin-input font-mono-tech text-base tracking-[0.25em] pr-11"
+                type="password"
+                inputmode="numeric"
+                autocomplete="current-password"
+                maxlength="12"
+                placeholder="••••••"
+                required
+              />
+              <button
+                id="toggleAdminPin"
+                type="button"
+                aria-label="Tampilkan PIN"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-[#134e4a] transition p-1"
+              >
+                <i class="fa-solid fa-eye text-sm"></i>
+              </button>
+            </div>
           </label>
 
           <p
@@ -252,7 +262,7 @@
             class="w-full rounded-xl bg-[#134e4a] hover:bg-[#0f3d3a] text-white py-3.5 text-sm font-semibold shadow-md transition flex items-center justify-center gap-2"
           >
             <i class="fa-solid fa-lock-open text-amber-300 text-xs"></i>
-            <span>Masuk ke Konsol</span>
+            <span>Masuk ke Dashboard</span>
           </button>
         </form>
       </section>
@@ -284,7 +294,7 @@
               >
               <span
                 class="font-mono-tech block text-[9px] text-[#134e4a] font-semibold uppercase tracking-wider mt-0.5"
-                >Admin Console</span
+                >Dashboard Admin</span
               >
             </span>
           </a>
@@ -365,7 +375,7 @@
                 <p
                   class="font-mono-tech text-[10px] font-bold tracking-widest uppercase text-zinc-400"
                 >
-                  Menu Konsol
+                  Dashboard Admin
                 </p>
               </div>
               <nav
@@ -892,7 +902,8 @@
                         Nota Garansi Digital
                       </h2>
                       <p class="text-[11px] text-zinc-500 mt-0.5">
-                        Riwayat nota dan QR Passport yang tersimpan di browser.
+                        Riwayat sertifikat garansi digital yang tersinkron
+                        dengan database.
                       </p>
                     </div>
                   </div>
@@ -914,7 +925,7 @@
               class="pt-2 pb-6 border-t border-[#e5e2d9] text-[11px] text-zinc-500 flex flex-wrap items-center justify-between gap-2"
             >
               <span class="font-mono-tech"
-                >© 2026 RepairConnect Admin • Penyimpanan browser lokal</span
+                >© 2026 RepairConnect Admin • Tersinkron Dengan Database</span
               >
               <a
                 class="font-bold text-[#134e4a] hover:text-[#0f3d3a] transition"
