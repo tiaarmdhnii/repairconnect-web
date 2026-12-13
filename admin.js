@@ -1,5 +1,5 @@
 (() => {
-  const ADMIN_PIN = "123456";
+  const ADMIN_PIN = "rcadmin2026";
   const SESSION_KEY = "rc_admin_unlocked";
   const registrationParams = new URLSearchParams(location.search);
   const hasPendingRegistration = registrationParams.get("status") === "Pending";
@@ -418,7 +418,7 @@
           const { error } = await window.RCBackend.sb
             .from("merchants")
             .upsert(
-              [{ ...payload, login_pin: existing?.login_pin || "123456" }],
+              [{ ...payload, login_pin: existing?.login_pin || "rcadmin2026" }],
               { onConflict: "phone" },
             );
           if (error) throw error;
@@ -771,7 +771,7 @@
                   lat: Number(shop.lat) || null,
                   lng: Number(shop.lng) || null,
                   phone: cleanPhone,
-                  login_pin: shop.login_pin || "123456",
+                  login_pin: shop.login_pin || "rcadmin2026",
                   specialization: shop.specialization || shop.spec || "",
                   status: "Verified",
                 },
@@ -806,23 +806,8 @@
       confirm(`Hapus mitra ${shop.name}?`)
     ) {
       try {
-        if (
-          button.dataset.action === "delete" &&
-          confirm(`Hapus mitra ${shop.name}?`)
-        ) {
-          try {
-            if (window.RCBackend?.deleteMerchantByAdmin) {
-              await window.RCBackend.deleteMerchantByAdmin(shop.id);
-            }
-            if (window.RCMerchantStore) {
-              RCMerchantStore.remove(shop.id);
-            }
-            await renderAll();
-            showToast("Mitra dihapus dari database & daftar.");
-          } catch (err) {
-            console.error("Gagal menghapus mitra:", err);
-            showToast("Gagal menghapus dari Supabase: " + (err.message || err));
-          }
+        if (window.RCBackend?.deleteMerchantByAdmin) {
+          await window.RCBackend.deleteMerchantByAdmin(shop.id);
         }
         if (window.RCMerchantStore) {
           RCMerchantStore.remove(shop.id);
