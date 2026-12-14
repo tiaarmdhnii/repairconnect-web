@@ -414,9 +414,10 @@
                 QR Warranty Passport
               </h3>
               <p class="text-zinc-600 text-xs sm:text-sm leading-relaxed">
-                Foto nota fisik dan simpan detail garansi ke dalam sertifikat QR
-                berkode unik <span class="font-mono-tech text-xs">RC-PASS</span>
-                yang anti-hilang.
+                Nota servis dan detail garansi resmi dari teknisi bengkel mitra
+                tersimpan otomatis dalam sertifikat QR berkode unik
+                <span class="font-mono-tech text-xs">RC-PASS</span> yang
+                anti-hilang.
               </p>
             </div>
           </div>
@@ -489,11 +490,12 @@
                 STEP 04
               </span>
               <h4 class="font-bold text-zinc-900 mb-1.5">
-                Servis &amp; Simpan QR Pass
+                Servis &amp; Terima QR Pass
               </h4>
               <p class="text-xs text-zinc-600 leading-relaxed">
-                Hubungi bengkel mitra via WhatsApp, lalu foto nota fisik ke
-                modul QR Passport untuk menyimpan garansi digital.
+                Hubungi bengkel mitra via WhatsApp; setelah servis selesai,
+                teknisi menerbitkan nota &amp; garansi digital ke modul QR
+                Passport Anda.
               </p>
             </div>
           </div>
@@ -1061,14 +1063,15 @@
               </h1>
               <p class="text-xs sm:text-sm text-zinc-600 mt-1.5 max-w-xl">
                 Mulai dengan menganalisis keluhan perangkat lewat AI, pilih
-                bengkel mitra terdekat, lalu simpan nota servis ke QR Passport.
+                bengkel mitra terdekat, lalu pantau nota servis &amp; garansi
+                digital dari teknisi di QR Passport.
               </p>
             </div>
             <a
               href="#passportSection"
               class="shrink-0 self-start sm:self-center bg-[#fdf1eb] hover:bg-[#fae5da] text-[#9a441e] border border-[#f2c8b3] text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2"
             >
-              <i class="fa-solid fa-qrcode"></i> Kelola QR Passport
+              <i class="fa-solid fa-qrcode"></i> Lihat QR Passport
             </a>
           </div>
 
@@ -1433,8 +1436,8 @@
                     Device Health &amp; QR Passport
                   </h2>
                   <p class="text-xs text-zinc-500">
-                    Digitalisasi nota servis fisik &amp; pantau masa aktif
-                    garansi perangkat
+                    Riwayat nota servis &amp; masa aktif garansi digital resmi
+                    dari teknisi bengkel mitra
                   </p>
                 </div>
               </div>
@@ -1495,9 +1498,9 @@
                     Rekomendasi Perawatan Berkala
                   </p>
                   <p id="preventiveAdviceText" class="text-[#9a441e] mt-0.5">
-                    Belum ada riwayat servis tercatat. Klik "+ Daftarkan Nota
-                    &amp; Buat QR" di bawah untuk menyimpan bukti nota dan
-                    mendapatkan pengingat perawatan otomatis.
+                    Belum ada riwayat servis tercatat. Nota digital dan
+                    pengingat perawatan otomatis akan muncul di sini setelah
+                    teknisi toko mitra menerbitkan nota servis Anda.
                   </p>
                 </div>
               </div>
@@ -1522,8 +1525,8 @@
                       Belum Ada Nota Terdaftar
                     </h4>
                     <p class="text-[11px] text-zinc-500" id="passDeviceDesc">
-                      Daftarkan nota servis pertama Anda untuk membuat QR
-                      Passport
+                      Nota servis &amp; QR Passport akan tampil otomatis di sini
+                      setelah diterbitkan oleh teknisi toko mitra
                     </p>
                   </div>
                 </div>
@@ -1549,48 +1552,22 @@
             </div>
 
             <!-- Tombol Daftarkan Nota -->
-            <button
-              onclick="openAddPassportModal()"
-              class="w-full bg-[#134e4a] hover:bg-[#0f3d3a] text-white text-sm font-semibold px-4 py-3.5 rounded-xl transition shadow-sm flex items-center justify-center gap-2"
+            <!-- Info Penerbitan Nota oleh Teknisi -->
+            <div
+              class="bg-[#e6f2f1] border border-[#b9dcd9] rounded-2xl p-4 flex items-start gap-3 text-xs text-[#134e4a]"
             >
-              <i class="fa-solid fa-plus text-amber-300"></i> Daftarkan Nota
-              &amp; Buat QR
-            </button>
-            <p class="text-[11px] text-zinc-500 text-center -mt-3">
-              Unggah foto nota fisik untuk membuat QR Passport dan pengingat
-              masa garansi.
-            </p>
+              <i class="fa-solid fa-store text-sm mt-0.5 shrink-0"></i>
+              <p class="leading-relaxed">
+                <strong>Nota &amp; QR Garansi Diterbitkan oleh Teknisi:</strong>
+                Setelah servis selesai, teknisi toko mitra akan menerbitkan nota
+                digital beserta kode garansi
+                <span class="font-mono-tech font-bold">RC-PASS</span> langsung
+                ke akun Anda menggunakan nomor WhatsApp terdaftar.
+              </p>
+            </div>
           </section>
         </main>
       </div>
-
-      <!-- Tab bar bawah (mobile) -->
-      <nav
-        class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#e5e2d9] shadow-[0_-4px_14px_rgba(24,24,27,0.06)]"
-        style="padding-bottom: env(safe-area-inset-bottom)"
-      >
-        <div class="grid grid-cols-3 text-[11px] font-semibold">
-          <a
-            href="#aiEstimatorSection"
-            data-nav="aiEstimatorSection"
-            class="flex flex-col items-center gap-1 py-2.5 text-zinc-500"
-            ><i class="fa-solid fa-wand-magic-sparkles text-base"></i>AI
-            Estimator</a
-          >
-          <a
-            href="#shopsSection"
-            data-nav="shopsSection"
-            class="flex flex-col items-center gap-1 py-2.5 text-zinc-500"
-            ><i class="fa-solid fa-location-dot text-base"></i>Tempat Servis</a
-          >
-          <a
-            href="#passportSection"
-            data-nav="passportSection"
-            class="flex flex-col items-center gap-1 py-2.5 text-zinc-500"
-            ><i class="fa-solid fa-qrcode text-base"></i>QR Passport</a
-          >
-        </div>
-      </nav>
 
       <footer
         class="bg-white border-t border-[#e5e2d9] py-6 text-center text-xs text-zinc-400 mt-6"
