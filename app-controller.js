@@ -1417,12 +1417,25 @@ window.generateAndShowQR = function (code) {
     alert("Library QR Code belum berhasil dimuat.");
     return;
   }
-  canvas.innerHTML = "";
-  new QRCode(canvas, {
-    text: rcPassportQrUrl(record),
-    width: 160,
-    height: 160,
-  });
+ canvas.innerHTML = "";
+ const qrPayload = rcPassportQrUrl(record);
+ try {
+   new QRCode(canvas, {
+     text: qrPayload,
+     width: 160,
+     height: 160,
+     correctLevel: QRCode.CorrectLevel.L,
+   });
+ } catch (err) {
+   canvas.innerHTML = "";
+   const shortUrl = `${window.location.origin}${window.location.pathname}?pass=${encodeURIComponent(record.code || "")}`;
+   new QRCode(canvas, {
+     text: shortUrl.length <= 220 ? shortUrl : String(record.code || "RC-QR"),
+     width: 160,
+     height: 160,
+     correctLevel: QRCode.CorrectLevel.L,
+   });
+ }
   rcEl("qrPassCode").textContent = `ID: ${record.code}`;
   rcEl("qrModalShopName").textContent =
     `Lokasi Servis: ${record.shopName || record.shopKey}`;
@@ -2440,71 +2453,71 @@ window.addEventListener("storage", (event) => {
     );
   };
 
- function resolveCloudWarrantyDays(row) {
-   if (Number(row?.warranty_days) > 0) return Number(row.warranty_days);
-   const months = Number(row?.warranty_months);
-   if (months > 1) return months * 30;
-   return 14;
- }
+  function resolveCloudWarrantyDays(row) {
+    if (Number(row?.warranty_days) > 0) return Number(row.warranty_days);
+    const months = Number(row?.warranty_months);
+    if (months > 1) return months * 30;
+    return 14;
+  }
 
- async function syncCustomerWarrantiesFromCloud() {
-   if (
-     isSyncingCloudWarranties ||
-     !window.RCBackend?.getCustomerWarrantyPasses ||
-     typeof userData === "undefined" ||
-     !userData ||
-     userData.guest
-   ) {
-     return;
-   }
-   isSyncingCloudWarranties = true;
-   try {
-     const rows = await window.RCBackend.getCustomerWarrantyPasses({
-       phone: userData.phone,
-       name: userData.name,
-     });
-     cloudWarrantyRows = (Array.isArray(rows) ? rows : []).map((w) => {
-       const createdAt = w.created_at
-         ? new Date(w.created_at).getTime()
-         : Date.now();
-       const warrantyDays = resolveCloudWarrantyDays(w);
-       return {
-         id: w.qr_code_id,
-         code: w.qr_code_id,
-         ownerName: w.customer_name || userData.name,
-         ownerPhone: w.customer_phone || rcPhoneKey(userData.phone),
-         deviceName: w.device_model || "Perangkat",
-         shopName: w.merchants?.name || "Mitra Terverifikasi RepairConnect",
-         shopKey: w.merchants?.name || "Mitra Terverifikasi RepairConnect",
-         detail: w.repair_detail || "Servis Perangkat",
-         warrantyDays,
-         createdAt,
-         verifiedAt: createdAt,
-         expiresAt: createdAt + warrantyDays * 86400000,
-         status: "verified",
-         source: "supabase-merchant-qr",
-       };
-     });
-     if (
-       cloudWarrantyRows.length > 0 &&
-       typeof _origRenderSavedPassport === "function"
-     ) {
-       _origRenderSavedPassport();
-     }
-   } catch (err) {
-     console.warn("Gagal sinkron garansi QR dari Supabase:", err);
-   } finally {
-     isSyncingCloudWarranties = false;
-   }
- }
+  async function syncCustomerWarrantiesFromCloud() {
+    if (
+      isSyncingCloudWarranties ||
+      !window.RCBackend?.getCustomerWarrantyPasses ||
+      typeof userData === "undefined" ||
+      !userData ||
+      userData.guest
+    ) {
+      return;
+    }
+    isSyncingCloudWarranties = true;
+    try {
+      const rows = await window.RCBackend.getCustomerWarrantyPasses({
+        phone: userData.phone,
+        name: userData.name,
+      });
+      cloudWarrantyRows = (Array.isArray(rows) ? rows : []).map((w) => {
+        const createdAt = w.created_at
+          ? new Date(w.created_at).getTime()
+          : Date.now();
+        const warrantyDays = resolveCloudWarrantyDays(w);
+        return {
+          id: w.qr_code_id,
+          code: w.qr_code_id,
+          ownerName: w.customer_name || userData.name,
+          ownerPhone: w.customer_phone || rcPhoneKey(userData.phone),
+          deviceName: w.device_model || "Perangkat",
+          shopName: w.merchants?.name || "Mitra Terverifikasi RepairConnect",
+          shopKey: w.merchants?.name || "Mitra Terverifikasi RepairConnect",
+          detail: w.repair_detail || "Servis Perangkat",
+          warrantyDays,
+          createdAt,
+          verifiedAt: createdAt,
+          expiresAt: createdAt + warrantyDays * 86400000,
+          status: "verified",
+          source: "supabase-merchant-qr",
+        };
+      });
+      if (
+        cloudWarrantyRows.length > 0 &&
+        typeof _origRenderSavedPassport === "function"
+      ) {
+        _origRenderSavedPassport();
+      }
+    } catch (err) {
+      console.warn("Gagal sinkron garansi QR dari Supabase:", err);
+    } finally {
+      isSyncingCloudWarranties = false;
+    }
+  }
 
- const _origRenderSavedPassport = window.renderSavedPassport;
- if (typeof _origRenderSavedPassport === "function") {
-   window.renderSavedPassport = function () {
-     _origRenderSavedPassport();
-     syncCustomerWarrantiesFromCloud();
-   };
- }
+  const _origRenderSavedPassport = window.renderSavedPassport;
+  if (typeof _origRenderSavedPassport === "function") {
+    window.renderSavedPassport = function () {
+      _origRenderSavedPassport();
+      syncCustomerWarrantiesFromCloud();
+    };
+  }
 
   // Dukungan verifikasi QR publik dari Supabase saat link QR dibuka di HP lain
   const _origOpenPassportCertificate = window.openPassportCertificate;
