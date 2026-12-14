@@ -723,6 +723,16 @@
           }
         }
 
+        function getWarrantyLabel(item, longUnit = false) {
+          const detail = String(item?.repair_detail || "");
+          const match = detail.match(/\(Garansi:\s*(\d+)\s*Hari\)/i);
+          if (match) {
+            return `${match[1]} Hari`;
+          }
+          const months = Number(item?.warranty_months) || 1;
+          return `${months} ${longUnit ? "Bulan" : "Bln"}`;
+        }
+
         function escapeHtml(str) {
           return String(str || "")
             .replace(/&/g, "&amp;")
@@ -898,8 +908,8 @@
                     <span class="font-mono-tech text-[11px] font-bold text-[#134e4a] bg-[#e6f2f1] px-2.5 py-1 rounded-lg">
                       ${escapeHtml(item.qr_code_id)}
                     </span>
-                    <span class="font-mono-tech text-[10px] font-bold text-[#9a441e] bg-[#fdf1eb] px-2 py-0.5 rounded-full">
-                      Garansi ${escapeHtml(item.warranty_months)} Bln
+                   <span class="font-mono-tech text-[10px] font-bold text-[#9a441e] bg-[#fdf1eb] px-2 py-0.5 rounded-full">
+                      Garansi ${escapeHtml(getWarrantyLabel(item, false))}
                     </span>
                   </div>
 
@@ -909,7 +919,7 @@
                   </div>
 
                   <p class="text-[11px] text-zinc-500 leading-relaxed">
-                    ${escapeHtml(item.repair_detail)}
+                    ${escapeHtml(String(item.repair_detail || "").replace(/\s*\(Garansi:\s*\d+\s*Hari\)\s*/i, ""))}
                   </p>
                 </div>
 
@@ -1085,7 +1095,7 @@
           document.getElementById("modalQrSummary").innerHTML = `
             <div class="flex justify-between"><span class="text-zinc-400">Pelanggan:</span><strong class="text-zinc-900">${escapeHtml(record.customer_name)}</strong></div>
             <div class="flex justify-between"><span class="text-zinc-400">Perangkat:</span><strong class="text-zinc-900">${escapeHtml(record.device_model)}</strong></div>
-            <div class="flex justify-between"><span class="text-zinc-400">Garansi:</span><strong class="text-[#134e4a]">${escapeHtml(record.warranty_months)} Bulan</strong></div>
+            <div class="flex justify-between"><span class="text-zinc-400">Garansi:</span><strong class="text-[#134e4a]">${escapeHtml(getWarrantyLabel(record, true))}</strong></div>
             <div class="flex justify-between"><span class="text-zinc-400">Total Biaya:</span><strong class="font-mono-tech text-zinc-900">${formatRupiah(record.total_cost)}</strong></div>
           `;
 
