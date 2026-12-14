@@ -297,6 +297,72 @@ window.RCBackend = {
     return { leads: leadsRes.data || [], warranties: qrRes.data || [] };
   },
 
+  async confirmCustomerArrivalAndIssueQR(payload) {
+    if (!payload || !payload.merchantId) {
+      throw new Error("Sesi mitra tidak valid. Silakan login ulang.");
+    }
+
+    let customerPhone = null;
+    if (payload.leadId) {
+      const { data: leadRow } = await sb
+        .from("merchant_leads")
+        .select("*")
+        .eq("id", payload.leadId)
+        .maybeSingle();
+
+      if (leadRow && leadRow.customer_phone) {
+        customerPhone = leadRow.customer_phone;
+      }
+
+      await sb
+        .from("merchant_leads")
+        .update({ status: "Sudah Datang" })
+        .eq("id", payload.leadId);
+    }
+
+    const randomCode =
+      Math.random().toString(36).substring(2, 6).toUpperCase() +
+      Date.now().toString(36).slice(-2).toUpperCase();
+    const qrCodeId = `RC-QR-${randomCode}`;
+
+    const baseRow = {
+      merchant_id: payload.merchantId,
+      qr_code_id: qrCodeId,
+      customer_name: String(payload.customerName || "").trim(),
+      device_model: String(payload.deviceModel || "").trim(),
+      repair_detail: String(payload.repairDetail || "").trim(),
+      warranty_months: Math.max(
+        1,
+        Math.round(Number(payload.warrantyMonths) || 1),
+      ),
+      total_cost: Number(payload.totalCost) || 0,
+    };
+
+    let { data, error } = await sb
+      .from("warranty_passes")
+      .insert([{ ...baseRow, customer_phone: customerPhone }])
+      .select()
+      .single();
+
+    if (error && /customer_phone/i.test(error.message || "")) {
+      const retry = await sb
+        .from("warranty_passes")
+        .insert([baseRow])
+        .select()
+        .single();
+      data = retry.data;
+      error = retry.error;
+    }
+
+    if (error) {
+      throw new Error(
+        error.message || "Gagal menerbitkan sertifikat garansi QR.",
+      );
+    }
+
+    return data;
+  },
+
   async updateWarrantyPass(passId, payload) {
     if (!passId) throw new Error("ID sertifikat garansi tidak ditemukan.");
 
