@@ -7,6 +7,8 @@
   const $ = (id) => document.getElementById(id);
 
   let cachedShops = [];
+  let cachedLoginLogs = [];
+  let activeSectionId = "overview";
   let toastTimer;
 
   const escapeHtml = (value) =>
@@ -138,6 +140,7 @@
     if (hasPendingRegistration || hasPending) {
       $("statusFilter").value = "Pending";
       renderMerchantRows(shops);
+      switchAdminSection("merchants");
       $("merchants").scrollIntoView({ behavior: "smooth", block: "start" });
       if (submittedShopId) {
         const newShopRow = [...$("merchantRows").querySelectorAll("tr")].find(
@@ -152,6 +155,14 @@
           350,
         );
       }
+      return;
+    }
+
+    const initialHashId = location.hash.replace(/^#/, "");
+    if (initialHashId) {
+      switchAdminSection(initialHashId, { scroll: true });
+    } else {
+      switchAdminSection("overview", { scroll: false });
     }
   }
 
@@ -398,19 +409,100 @@
       : '<p class="py-8 text-center text-xs text-slate-500">Belum ada riwayat nota digital tersimpan.</p>';
   }
 
+  function normalizePersonKey(log) {
+    const digitsOnly = String(log.phone_number || "").replace(/\D+/g, "");
+    if (digitsOnly) return `phone:${digitsOnly}`;
+    const cleanName = String(log.user_name || "")
+      .trim()
+      .toLowerCase();
+    return cleanName ? `name:${cleanName}` : "";
+  }
+
+  function drawLoginLogRows(list) {
+    const tbody = $("login-logs-tbody");
+    if (!tbody) return;
+
+    if (!list.length) {
+      tbody.innerHTML =
+        '<tr><td colspan="3" class="px-3 py-6 text-center text-zinc-500">Belum ada data log login yang cocok.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list
+      .map(
+        (row) => `
+      <tr class="hover:bg-[#faf9f5]">
+        <td class="px-3 py-3 font-bold text-zinc-800">${escapeHtml(row.user_name || "-")}</td>
+        <td class="px-3 py-3 font-mono-tech text-zinc-600">${escapeHtml(row.phone_number || "-")}</td>
+        <td class="px-3 py-3 text-zinc-500">${escapeHtml(dateText(row.logged_in_at))}</td>
+      </tr>`,
+      )
+      .join("");
+  }
+
+  function applyLoginLogFilter() {
+    const q = ($("loginLogSearchInput")?.value || "")
+      .trim()
+      .toLocaleLowerCase("id");
+    const filtered = !q
+      ? cachedLoginLogs
+      : cachedLoginLogs.filter((row) => {
+          const nama = String(row.user_name || "").toLocaleLowerCase("id");
+          const nomor = String(row.phone_number || "").toLocaleLowerCase("id");
+          return nama.includes(q) || nomor.includes(q);
+        });
+    drawLoginLogRows(filtered);
+  }
+
+  async function renderLoginLogs() {
+    const tbody = $("login-logs-tbody");
+    const summaryEl = $("login-unique-summary");
+    const uniqueBigEl = $("login-unique-count-big");
+    const totalBigEl = $("login-total-sessions-big");
+    const namesEl = $("login-unique-names");
+    if (!tbody) return;
+
+    const fetcher = window.fetchLoginLogsFromSupabase;
+    if (typeof fetcher !== "function") {
+      tbody.innerHTML =
+        '<tr><td colspan="3" class="px-3 py-4 text-center text-rose-600">Fungsi fetchLoginLogsFromSupabase belum tersedia.</td></tr>';
+      return;
+    }
+
+    const logs = await fetcher();
+    const list = Array.isArray(logs) ? logs : [];
+    cachedLoginLogs = list;
+
+    const uniquePeople = new Map();
+    list.forEach((log) => {
+      const key = normalizePersonKey(log);
+      const displayName = String(log.user_name || "").trim() || "Tanpa Nama";
+      if (key && !uniquePeople.has(key)) {
+        uniquePeople.set(key, displayName);
+      }
+    });
+
+    if (summaryEl) {
+      summaryEl.textContent = `${uniquePeople.size} orang (Total sesi: ${list.length})`;
+    }
+    if (uniqueBigEl) uniqueBigEl.textContent = String(uniquePeople.size);
+    if (totalBigEl) totalBigEl.textContent = String(list.length);
+    if (namesEl) {
+      namesEl.textContent = uniquePeople.size
+        ? [...uniquePeople.values()].join(", ")
+        : "Belum ada pengguna";
+    }
+
+    applyLoginLogFilter();
+  }
+
   async function renderAll() {
     const shops = await fetchAllShops();
     renderStats(shops);
     renderCityFilter(shops);
     renderMerchantRows(shops);
     await renderPassportRows();
-  }
-  async function renderAll() {
-    const shops = await fetchAllShops();
-    renderStats(shops);
-    renderCityFilter(shops);
-    renderMerchantRows(shops);
-    renderPassportRows();
+    await renderLoginLogs();
   }
 
   function resetMerchantForm() {
@@ -772,6 +864,52 @@
     });
   }
 
+  function closeMobileDrawer() {
+    if (!mobileSidebar || !sidebarToggle) return;
+    mobileSidebar.classList.add("hidden");
+    sidebarToggle.setAttribute("aria-expanded", "false");
+    sidebarToggle.setAttribute("aria-label", "Buka menu dashboard");
+    sidebarToggle.title = "Buka menu dashboard";
+    sidebarToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+  }
+
+  function switchAdminSection(sectionId, { scroll = true } = {}) {
+    const targetId = [
+      "overview",
+      "merchants",
+      "radius",
+      "passports",
+      "login-logs",
+    ].includes(sectionId)
+      ? sectionId
+      : "overview";
+    activeSectionId = targetId;
+
+    const isLogsTab = targetId === "login-logs";
+    ["kpiSection", "merchants", "gpsAndPassportsGrid"].forEach((id) => {
+      const el = $(id);
+      if (el) el.classList.toggle("hidden", isLogsTab);
+    });
+
+    const logsSec = $("login-logs");
+    if (logsSec) logsSec.classList.toggle("hidden", !isLogsTab);
+
+    setActiveNav(targetId);
+
+    if (isLogsTab) {
+      renderLoginLogs();
+      if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    if (scroll) {
+      const targetEl = $(targetId);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  }
+
   sidebarToggle.addEventListener("click", () => {
     const isOpen = mobileSidebar.classList.toggle("hidden") === false;
     sidebarToggle.setAttribute("aria-expanded", String(isOpen));
@@ -788,22 +926,37 @@
   });
 
   adminNavLinks.forEach((link) =>
-    link.addEventListener("click", () => {
-      setActiveNav(link.hash.slice(1));
-      mobileSidebar.classList.add("hidden");
-      sidebarToggle.setAttribute("aria-expanded", "false");
-      sidebarToggle.setAttribute("aria-label", "Buka menu dashboard");
-      sidebarToggle.title = "Buka menu dashboard";
-      sidebarToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+    link.addEventListener("click", (event) => {
+      const targetId = link.hash.slice(1);
+      if (targetId) {
+        event.preventDefault();
+        switchAdminSection(targetId, { scroll: true });
+      }
+      closeMobileDrawer();
     }),
   );
 
+  $("backToDashboardFromLogsBtn")?.addEventListener("click", () => {
+    switchAdminSection("overview", { scroll: true });
+  });
+
+  $("refreshLoginLogsBtn")?.addEventListener("click", async () => {
+    await renderLoginLogs();
+    showToast("Log login diperbarui.");
+  });
+
+  $("loginLogSearchInput")?.addEventListener("input", applyLoginLogFilter);
+
   const navObserver = new IntersectionObserver(
     (entries) => {
+      if (activeSectionId === "login-logs") return;
       const visible = entries
         .filter((entry) => entry.isIntersecting)
         .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]) setActiveNav(visible[0].target.id);
+      if (visible[0]) {
+        activeSectionId = visible[0].target.id;
+        setActiveNav(visible[0].target.id);
+      }
     },
     { rootMargin: "-18% 0px -68% 0px" },
   );
@@ -925,6 +1078,9 @@
   });
 
   window.addEventListener("rc-passport-history-updated", renderPassportRows);
+
+  window.renderLoginLogs = renderLoginLogs;
+  window.switchAdminSection = switchAdminSection;
 
   if (sessionStorage.getItem(SESSION_KEY) === "1") unlockDashboard();
 })();

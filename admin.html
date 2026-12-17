@@ -356,6 +356,12 @@
               class="admin-nav-link rounded-xl bg-white border border-[#e5e2d9] px-3 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-[#e6f2f1] hover:text-[#134e4a] transition"
               ><i class="fa-solid fa-qrcode w-5"></i>Nota Digital</a
             >
+            <a
+              data-admin-nav
+              href="#login-logs"
+              class="admin-nav-link rounded-xl bg-white border border-[#e5e2d9] px-3 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-[#e6f2f1] hover:text-[#134e4a] transition col-span-2"
+              ><i class="fa-solid fa-users-viewfinder w-5"></i>Log Login</a
+            >
           </nav>
         </div>
       </header>
@@ -411,6 +417,13 @@
                   ><i class="fa-solid fa-qrcode w-5 text-center"></i>Nota
                   Digital</a
                 >
+                <a
+                  data-admin-nav
+                  href="#login-logs"
+                  class="admin-nav-link flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-[#f6f5f0] hover:text-[#134e4a] transition"
+                  ><i class="fa-solid fa-users-viewfinder w-5 text-center"></i
+                  >Log Login</a
+                >
 
                 <div class="my-2 mt-auto border-t border-[#e5e2d9]"></div>
                 <a
@@ -459,6 +472,7 @@
 
             <!-- Kartu Ringkasan KPI -->
             <section
+              id="kpiSection"
               aria-label="Ringkasan statistik"
               class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4"
             >
@@ -818,7 +832,10 @@
             </section>
 
             <!-- Simulasi GPS & Nota Garansi Digital -->
-            <section class="grid xl:grid-cols-2 gap-5 items-start">
+            <section
+              id="gpsAndPassportsGrid"
+              class="grid xl:grid-cols-2 gap-5 items-start"
+            >
               <section
                 id="passports"
                 class="rc-surface-card rounded-3xl overflow-hidden"
@@ -917,6 +934,167 @@
                   class="p-5 sm:p-6 space-y-2.5 max-h-[390px] overflow-y-auto"
                 ></div>
               </section>
+            </section>
+
+            <!-- Panel Khusus Log Login Pelanggan -->
+            <section
+              id="login-logs"
+              class="hidden rc-surface-card rounded-3xl overflow-hidden"
+            >
+              <div
+                class="px-4 sm:px-6 py-4 sm:py-5 border-b border-[#e5e2d9] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div class="flex items-center gap-3 min-w-0">
+                  <div
+                    class="w-10 h-10 rounded-xl bg-[#e6f2f1] text-[#134e4a] flex items-center justify-center text-sm shrink-0"
+                  >
+                    <i class="fa-solid fa-users-viewfinder"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <h2
+                      class="font-extrabold text-base sm:text-lg text-zinc-900"
+                    >
+                      Log Login Pelanggan
+                    </h2>
+                    <p class="text-[11px] sm:text-xs text-zinc-500 mt-0.5">
+                      Pantau pelanggan yang masuk ke RepairConnect secara
+                      real-time dari Supabase.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <span
+                    id="login-unique-summary"
+                    class="font-mono-tech text-[11px] font-bold bg-[#faf9f5] border border-[#e5e2d9] px-3 py-1.5 rounded-xl text-zinc-700"
+                  >
+                    0 orang (Total sesi: 0)
+                  </span>
+                  <button
+                    id="refreshLoginLogsBtn"
+                    type="button"
+                    class="border border-[#d4cfc2] bg-[#faf9f5] hover:bg-[#f0eee6] text-zinc-800 rounded-xl px-3 py-1.5 text-xs font-semibold transition inline-flex items-center gap-1.5"
+                  >
+                    <i class="fa-solid fa-rotate text-[#134e4a]"></i>
+                    <span>Muat Ulang</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-4 sm:p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div
+                    class="rounded-2xl bg-[#faf9f5] border border-[#e5e2d9] p-3.5 sm:p-4"
+                  >
+                    <p
+                      class="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-zinc-400"
+                    >
+                      Pelanggan Unik
+                    </p>
+                    <p
+                      id="login-unique-count-big"
+                      class="font-mono-tech text-xl sm:text-2xl font-bold text-[#134e4a] mt-1"
+                    >
+                      0
+                    </p>
+                  </div>
+                  <div
+                    class="rounded-2xl bg-[#faf9f5] border border-[#e5e2d9] p-3.5 sm:p-4"
+                  >
+                    <p
+                      class="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-zinc-400"
+                    >
+                      Total Sesi Login
+                    </p>
+                    <p
+                      id="login-total-sessions-big"
+                      class="font-mono-tech text-xl sm:text-2xl font-bold text-zinc-900 mt-1"
+                    >
+                      0
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="rounded-2xl bg-[#faf9f5] border border-[#e5e2d9] px-4 py-3 text-xs"
+                >
+                  <p class="font-bold text-zinc-700">
+                    Daftar Nama Pelanggan yang Login:
+                  </p>
+                  <p
+                    id="login-unique-names"
+                    class="text-zinc-600 mt-1 leading-relaxed"
+                  >
+                    Belum ada pengguna
+                  </p>
+                </div>
+
+                <div
+                  class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                >
+                  <label class="relative flex-1">
+                    <span class="sr-only">Cari nama atau nomor pelanggan</span>
+                    <i
+                      class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"
+                    ></i>
+                    <input
+                      id="loginLogSearchInput"
+                      type="search"
+                      class="admin-input pl-9"
+                      placeholder="Cari nama atau nomor pelanggan..."
+                    />
+                  </label>
+                  <button
+                    id="backToDashboardFromLogsBtn"
+                    type="button"
+                    class="border border-[#e5e2d9] bg-white hover:bg-[#faf9f5] text-zinc-700 rounded-xl px-3.5 py-2 text-xs font-semibold transition inline-flex items-center justify-center gap-1.5"
+                  >
+                    <i class="fa-solid fa-arrow-left text-xs"></i>
+                    <span>Kembali ke Ringkasan</span>
+                  </button>
+                </div>
+
+                <div
+                  class="table-scroll border border-[#e5e2d9] rounded-2xl overflow-hidden"
+                >
+                  <table class="w-full text-left text-xs">
+                    <thead
+                      class="bg-[#faf9f5] text-zinc-500 border-b border-[#e5e2d9]"
+                    >
+                      <tr>
+                        <th
+                          class="px-3 py-3 font-mono-tech text-[11px] font-bold uppercase tracking-wider"
+                        >
+                          Nama
+                        </th>
+                        <th
+                          class="px-3 py-3 font-mono-tech text-[11px] font-bold uppercase tracking-wider"
+                        >
+                          Nomor
+                        </th>
+                        <th
+                          class="px-3 py-3 font-mono-tech text-[11px] font-bold uppercase tracking-wider"
+                        >
+                          Waktu Login
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody
+                      id="login-logs-tbody"
+                      class="divide-y divide-[#e5e2d9]/70 bg-white"
+                    >
+                      <tr>
+                        <td
+                          colspan="3"
+                          class="px-3 py-6 text-center text-zinc-500"
+                        >
+                          Belum ada data log login.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </section>
 
             <!-- Footer Admin -->
