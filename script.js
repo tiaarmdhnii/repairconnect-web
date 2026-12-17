@@ -196,6 +196,10 @@ function handleUserSubmit(e) {
     lng: document.getElementById("userLng").value,
   };
   localStorage.setItem("rc_user_session", JSON.stringify(userData));
+  window.recordUserLogin?.({
+    userName: userData.name,
+    phoneNumber: userData.phone,
+  });
   closeAuthModal();
   renderDashboardView();
 }
