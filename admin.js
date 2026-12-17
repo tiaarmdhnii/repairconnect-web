@@ -11,6 +11,32 @@
   let activeSectionId = "overview";
   let toastTimer;
 
+  if (typeof window.fetchLoginLogsFromSupabase !== "function") {
+    window.fetchLoginLogsFromSupabase = async function () {
+      const sb = window.RCBackend?.sb || window.supabaseClient || null;
+      if (!sb || typeof sb.from !== "function") return [];
+
+      // Sesuaikan nama tabel log login bila berbeda (misalnya 'login_logs' atau 'user_login_logs')
+      const { data, error } = await sb
+        .from("login_logs")
+        .select("*")
+        .order("logged_in_at", { ascending: false });
+
+      if (error) {
+        console.warn("Gagal memuat log login dari Supabase:", error.message);
+        return [];
+      }
+
+      return (Array.isArray(data) ? data : []).map((row) => ({
+        user_name: row.user_name || row.full_name || row.name || "-",
+        phone_number:
+          row.phone_number || row.phone || row.whatsapp || row.wa || "-",
+        logged_in_at:
+          row.logged_in_at || row.created_at || row.login_at || Date.now(),
+      }));
+    };
+  }
+
   const escapeHtml = (value) =>
     String(value ?? "").replace(
       /[&<>"']/g,
