@@ -454,3 +454,83 @@ window.RCBackend = {
     return data;
   },
 };
+
+// backend-client_2.js
+const LOGIN_LOGS_CACHE_KEY = "repairconnect_login_logs_cache_v1";
+
+function getSupabaseClient() {
+  if (typeof sb !== "undefined" && sb?.from) return sb;
+  if (window.supabaseClient) return window.supabaseClient;
+  if (typeof supabase !== "undefined" && supabase?.from) return supabase;
+  return null;
+}
+
+async function recordUserLogin({ userName, phoneNumber }) {
+  const cleanName = String(userName || "").trim() || "Pengguna Tanpa Nama";
+  const cleanPhone = String(phoneNumber || "").trim() || "-";
+  const loggedInAt = new Date().toISOString();
+
+  const payload = {
+    user_name: cleanName,
+    phone_number: cleanPhone,
+    logged_in_at: loggedInAt,
+  };
+
+  // Simpan juga ke cache lokal sebagai cadangan
+  const cached = JSON.parse(localStorage.getItem(LOGIN_LOGS_CACHE_KEY) || "[]");
+  cached.unshift({
+    id: crypto.randomUUID?.() || String(Date.now()),
+    ...payload,
+  });
+  localStorage.setItem(
+    LOGIN_LOGS_CACHE_KEY,
+    JSON.stringify(cached.slice(0, 200)),
+  );
+
+  const client = getSupabaseClient();
+  if (!client) {
+    console.warn(
+      "Supabase client belum ditemukan, log hanya tersimpan di cache lokal.",
+    );
+    return { ok: false, data: payload, offline: true };
+  }
+
+  const { data, error } = await client
+    .from("login_logs")
+    .insert([payload])
+    .select()
+    .single();
+
+  if (error) {
+    console.error("Gagal insert ke tabel login_logs:", error.message);
+    return { ok: false, error, data: payload };
+  }
+
+  return { ok: true, data };
+}
+
+async function fetchLoginLogsFromSupabase() {
+  const client = getSupabaseClient();
+
+  if (client) {
+    const { data, error } = await client
+      .from("login_logs")
+      .select("id, user_name, phone_number, logged_in_at")
+      .order("logged_in_at", { ascending: false });
+
+    if (!error && Array.isArray(data)) {
+      localStorage.setItem(LOGIN_LOGS_CACHE_KEY, JSON.stringify(data));
+      return data;
+    }
+
+    console.warn(
+      "Gagal mengambil data login_logs dari Supabase:",
+      error?.message,
+    );
+  }
+
+  return JSON.parse(localStorage.getItem(LOGIN_LOGS_CACHE_KEY) || "[]");
+}
+
+window.recordUserLogin = recordUserLogin;
+window.fetchLoginLogsFromSupabase = fetchLoginLogsFromSupabase;
