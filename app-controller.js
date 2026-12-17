@@ -444,6 +444,10 @@ window.handleUserSubmit = async function (e) {
     lng: rcVal("userLng"),
   };
   localStorage.setItem("rc_user_session", JSON.stringify(userData));
+  window.recordUserLogin?.({
+    userName: name,
+    phoneNumber: phone,
+  });
   rcEl("userPassword").value = "";
   closeAuthModal();
   renderDashboardView();
@@ -1417,25 +1421,25 @@ window.generateAndShowQR = function (code) {
     alert("Library QR Code belum berhasil dimuat.");
     return;
   }
- canvas.innerHTML = "";
- const qrPayload = rcPassportQrUrl(record);
- try {
-   new QRCode(canvas, {
-     text: qrPayload,
-     width: 160,
-     height: 160,
-     correctLevel: QRCode.CorrectLevel.L,
-   });
- } catch (err) {
-   canvas.innerHTML = "";
-   const shortUrl = `${window.location.origin}${window.location.pathname}?pass=${encodeURIComponent(record.code || "")}`;
-   new QRCode(canvas, {
-     text: shortUrl.length <= 220 ? shortUrl : String(record.code || "RC-QR"),
-     width: 160,
-     height: 160,
-     correctLevel: QRCode.CorrectLevel.L,
-   });
- }
+  canvas.innerHTML = "";
+  const qrPayload = rcPassportQrUrl(record);
+  try {
+    new QRCode(canvas, {
+      text: qrPayload,
+      width: 160,
+      height: 160,
+      correctLevel: QRCode.CorrectLevel.L,
+    });
+  } catch (err) {
+    canvas.innerHTML = "";
+    const shortUrl = `${window.location.origin}${window.location.pathname}?pass=${encodeURIComponent(record.code || "")}`;
+    new QRCode(canvas, {
+      text: shortUrl.length <= 220 ? shortUrl : String(record.code || "RC-QR"),
+      width: 160,
+      height: 160,
+      correctLevel: QRCode.CorrectLevel.L,
+    });
+  }
   rcEl("qrPassCode").textContent = `ID: ${record.code}`;
   rcEl("qrModalShopName").textContent =
     `Lokasi Servis: ${record.shopName || record.shopKey}`;
