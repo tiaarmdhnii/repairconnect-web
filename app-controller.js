@@ -333,20 +333,128 @@ function renderPhotoOnlyDiagnosis(result, deviceContext) {
   `;
 }
 
+function rcSyncOrHideEmptyEstimateBanner() {
+  const roots = [
+    rcEl("aiResultCard"),
+    rcEl("aiResult"),
+    rcEl("estimationResult"),
+    rcEl("aiEstimatorSection"),
+  ].filter(Boolean);
+  if (!roots.length) return;
+
+  const seen = new Set();
+  roots.forEach((root) => {
+    const matches = Array.from(root.querySelectorAll("div, section, p")).filter(
+      (el) =>
+        /RENDAH\s*[·•-]\s*STANDAR\s*[·•-]\s*TINGGI/i.test(el.textContent || ""),
+    );
+
+    matches.forEach((el) => {
+      const box =
+        el.closest(
+          "[class*='emerald'], [class*='teal'], [class*='slate'], [class*='bg-']",
+        ) ||
+        el.parentElement ||
+        el;
+      if (!box || seen.has(box)) return;
+      seen.add(box);
+
+      const leafTexts = Array.from(box.querySelectorAll("span, p, strong, div"))
+        .filter((n) => n.children.length === 0)
+        .map((n) => (n.textContent || "").trim());
+
+      const hasRealRp = leafTexts.some((t) => /Rp\s*\d{2,}/i.test(t));
+      const hasDashPlaceholder = /-\s*-\s*-\s*-\s*-/.test(
+        box.textContent || "",
+      );
+
+      if (!hasRealRp || hasDashPlaceholder) {
+        box.style.setProperty("display", "none", "important");
+        box.dataset.rcHiddenEmptyBanner = "1";
+      } else if (box.dataset.rcHiddenEmptyBanner === "1") {
+        box.style.removeProperty("display");
+        delete box.dataset.rcHiddenEmptyBanner;
+      }
+    });
+  });
+}
+
 function applyVisualAnalysisToResult(result, deviceContext) {
   const card = rcEl("aiResultCard");
-  const mappedIssue =
-    result?.damage_code === "battery_casing"
-      ? "baterai drop casing rusak"
-      : result?.damage_code === "charging_port"
-        ? "port charger rusak"
-        : result?.damage_code === "hinge"
-          ? "engsel patah"
-          : result?.damage_code === "camera"
-            ? "kamera buram rusak"
-            : result?.damage_code === "mainboard"
-              ? "mati total mainboard"
-              : "lcd layar retak pecah";
+  const damageMap = {
+    battery_casing: { key: "baterai", issue: "baterai drop casing rusak" },
+    charging_port: { key: "charging_port", issue: "port charger rusak" },
+    hinge: { key: "hinge", issue: "engsel patah" },
+    camera: { key: "camera", issue: "kamera buram rusak" },
+    mainboard: { key: "motherboard", issue: "mati total mainboard" },
+  };
+  const mapped = damageMap[result?.damage_code] || {
+    key: "lcd",
+    issue: "lcd layar retak pecah",
+  };
+  const mappedIssue = mapped.issue;
+
+  const sel =
+    typeof getDeviceSelection === "function"
+      ? getDeviceSelection()
+      : {
+          type: deviceContext?.type || rcVal("deviceType") || "Smartphone",
+          brand: deviceContext?.brand || rcVal("deviceBrand") || "",
+          series: deviceContext?.series || rcVal("deviceSeries") || "",
+          model: deviceContext?.model || rcVal("deviceModel") || "",
+          variant: deviceContext?.variant || rcVal("deviceVariant") || "",
+        };
+
+  const findings = Array.isArray(result?.visual_findings)
+    ? result.visual_findings
+    : [];
+  const rawConf = Number(result?.confidence);
+  const confPct = Number.isFinite(rawConf)
+    ? Math.round(rawConf <= 1 ? rawConf * 100 : rawConf)
+    : 80;
+
+  if (
+    typeof renderDiagnosisResult === "function" &&
+    typeof normalizePossibilities === "function"
+  ) {
+    const poss = normalizePossibilities(
+      [
+        {
+          damage: mapped.key,
+          component: result?.component || result?.detected_part || mappedIssue,
+          confidence: confPct,
+          reason: findings[0] || result?.reason || "",
+        },
+      ],
+      sel.type,
+    );
+    const diagPayload = {
+      possibilities: poss,
+      repairChance: result?.repair_chance ?? "",
+      feasibility: result?.feasibility || "PERLU PEMERIKSAAN TEKNISI",
+      feasibilityReason: findings.join(" • "),
+      description: result?.reason || "",
+    };
+    const { confirmed, top } = renderDiagnosisResult(diagPayload, poss, sel);
+    const fullName = [sel.brand, sel.series, sel.model, sel.variant]
+      .filter(Boolean)
+      .join(" ");
+    const topGen = top?.res?.generic;
+    currentDiagnosis = {
+      device: sel.type,
+      brand: fullName,
+      issue: mappedIssue,
+      component:
+        poss.map((p) => `${p.component} (${p.confidence}%)`).join("; ") ||
+        mappedIssue,
+      price:
+        confirmed && top?.res?.status === "ok" && typeof rp === "function"
+          ? rp(top.res.mid.total)
+          : topGen && typeof formatRupiah === "function"
+            ? `${formatRupiah(topGen.low)} - ${formatRupiah(topGen.high)} (acuan mitra)`
+            : "Belum tersedia (perlu pemeriksaan teknisi)",
+    };
+  }
 
   const ta = rcEl("issueInput");
   const prevVal = ta ? ta.value : "";
@@ -362,6 +470,8 @@ function applyVisualAnalysisToResult(result, deviceContext) {
   }
 
   renderPhotoOnlyDiagnosis(result, deviceContext);
+
+  rcSyncOrHideEmptyEstimateBanner();
 
   if (card) {
     card.classList.remove("hidden");
@@ -465,6 +575,8 @@ if (typeof runAiDiagnosis === "function") {
       if (typeof currentDiagnosis !== "undefined" && currentDiagnosis) {
         rcSave("rc_last_diagnosis", currentDiagnosis);
       }
+      rcSyncOrHideEmptyEstimateBanner();
+      setTimeout(rcSyncOrHideEmptyEstimateBanner, 120);
       return res;
     });
   };
@@ -1902,7 +2014,7 @@ window.addEventListener("storage", (event) => {
       disclaimer.style.cssText =
         "margin-top:12px;padding:10px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;font-size:12.5px;line-height:1.5;";
       disclaimer.innerHTML = `
-        <strong>Catatan Acuan Harga (KK-04):</strong> Nominal di atas merupakan <em>estimasi standar awal</em>. 
+        <strong>Catatan Acuan Harga:</strong> Nominal di atas merupakan <em>estimasi standar awal</em>. 
         Harga aktual dapat menyesuaikan fluktuasi harga suku cadang dari distributor serta hasil pemeriksaan fisik perangkat oleh teknisi di tempat servis.
       `;
       box.appendChild(disclaimer);
@@ -1911,6 +2023,7 @@ window.addEventListener("storage", (event) => {
 
   const observer = new MutationObserver(() => {
     injectPriceDisclaimer();
+    rcSyncOrHideEmptyEstimateBanner();
   });
   observer.observe(document.body, { childList: true, subtree: true });
 
