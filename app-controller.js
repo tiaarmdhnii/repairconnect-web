@@ -213,15 +213,121 @@ function showIssueValidationWarning(message) {
   ta?.focus();
 }
 
+const rcPhotoDiagnosisCache = new Map();
+
+async function rcCompressPhoto(fileOrBlob, maxDim = 1024, quality = 0.78) {
+  const bitmap = await createImageBitmap(fileOrBlob);
+  const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close?.();
+
+  const mimeType = "image/jpeg";
+  const base64 = canvas.toDataURL(mimeType, quality).split(",")[1] || "";
+  return { mimeType, base64, width, height };
+}
+
+function rcGetSupabaseConfig() {
+  const sb = window.RCBackend?.sb;
+  const url =
+    window.RC_SUPABASE_URL ||
+    sb?.supabaseUrl ||
+    sb?.rest?.url?.replace(/\/rest\/v1\/?$/, "") ||
+    "";
+  const anonKey =
+    window.RC_SUPABASE_ANON_KEY || sb?.supabaseKey || sb?.headers?.apikey || "";
+  return { url, anonKey };
+}
+
+async function rcAnalyzePhotosOnly({
+  photos = [],
+  deviceContext = {},
+  issueText = "",
+}) {
+  const prepared = [];
+  for (const item of photos.slice(0, 3)) {
+    const source = item?.file || item?.blob || item;
+    if (!source) continue;
+    const compressed = await rcCompressPhoto(source);
+    if (compressed.base64) prepared.push(compressed);
+  }
+  if (!prepared.length)
+    throw new Error("Tidak ada foto valid untuk dianalisis.");
+
+  const cacheKey = JSON.stringify({
+    deviceContext,
+    issueText: (issueText || "").trim(),
+    hashes: prepared.map(
+      (p) =>
+        `${p.width}x${p.height}:${p.base64.slice(0, 48)}:${p.base64.length}`,
+    ),
+  });
+  if (rcPhotoDiagnosisCache.has(cacheKey))
+    return rcPhotoDiagnosisCache.get(cacheKey);
+
+  const { url, anonKey } = rcGetSupabaseConfig();
+  if (!url || !anonKey) throw new Error("Konfigurasi Supabase belum tersedia.");
+
+  const res = await fetch(
+    `${url.replace(/\/+$/, "")}/functions/v1/analyze-repair-image`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${anonKey}`,
+        apikey: anonKey,
+      },
+      body: JSON.stringify({
+        photos: prepared.map(({ mimeType, base64 }) => ({ mimeType, base64 })),
+        deviceContext,
+        issueText,
+      }),
+    },
+  );
+
+  const data = await res.json();
+  if (!res.ok)
+    throw new Error(data?.error || `Edge Function gagal (${res.status})`);
+
+  rcPhotoDiagnosisCache.set(cacheKey, data);
+  return data;
+}
+
+function renderPhotoOnlyDiagnosis(result, deviceContext) {
+  const box = rcEl("aiResult");
+  if (!box) return;
+  const findings = Array.isArray(result?.visual_findings)
+    ? result.visual_findings
+    : [];
+  const conf = Number.isFinite(Number(result?.confidence))
+    ? `${Math.round(Number(result.confidence) * (Number(result.confidence) <= 1 ? 100 : 1))}%`
+    : "-";
+
+  box.classList.remove("hidden");
+  box.innerHTML = `
+    <div class="rounded-2xl border border-blue-200 bg-blue-50/70 p-4 space-y-2 text-xs text-slate-800">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-bold text-blue-900">Analisis Visual AI (Foto Saja)</span>
+        <span class="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 border border-slate-200">Keyakinan: ${escapeHtml(conf)}</span>
+      </div>
+      <p><strong>Perangkat terdeteksi:</strong> ${escapeHtml(result?.device_guess || deviceContext?.type || "-")} • <strong>Bagian:</strong> ${escapeHtml(result?.detected_part || "-")}</p>
+      ${findings.length ? `<ul class="list-disc pl-5 space-y-1">${findings.map((f) => `<li>${escapeHtml(f)}</li>`).join("")}</ul>` : ""}
+      ${result?.reason ? `<p class="text-slate-600">${escapeHtml(result.reason)}</p>` : ""}
+    </div>
+  `;
+}
+
 if (typeof runAiDiagnosis === "function") {
   const _rcRunAi = runAiDiagnosis;
-  window.runAiDiagnosis = function (e) {
-    if (e && typeof e.preventDefault === "function") {
-      e.preventDefault();
-    }
-    if (e && typeof e.stopImmediatePropagation === "function") {
-      e.stopImmediatePropagation();
-    }
+  window.runAiDiagnosis = async function (e) {
+    e?.preventDefault?.();
+    e?.stopImmediatePropagation?.();
 
     if (!rcVal("deviceType")) {
       alert("Pilih jenis perangkat terlebih dahulu.");
@@ -238,8 +344,11 @@ if (typeof runAiDiagnosis === "function") {
 
     const ta = rcEl("issueInput");
     const rawIssue = (ta?.value || "").trim();
-    const hasPhoto =
-      typeof photos !== "undefined" && Object.values(photos).some(Boolean);
+    const photoList =
+      typeof photos !== "undefined" && photos && typeof photos === "object"
+        ? Object.values(photos).filter(Boolean)
+        : [];
+    const hasPhoto = photoList.length > 0;
 
     if (!rawIssue && !hasPhoto) {
       clearAiResultBox();
@@ -263,125 +372,52 @@ if (typeof runAiDiagnosis === "function") {
     rcEl("issueValidationAlert")?.classList.add("hidden");
     setAiLoadingState(true);
 
-    const empty = !rawIssue;
-    if (empty && ta) {
-      ta.value = "(Tidak ada deskripsi teks — analisis berdasarkan foto)";
+    const deviceContext =
+      typeof getDeviceSelection === "function"
+        ? getDeviceSelection()
+        : { type: rcVal("deviceType"), brand: rcVal("deviceBrand") };
+
+    if (!rawIssue && hasPhoto) {
+      try {
+        const result = await rcAnalyzePhotosOnly({
+          photos: photoList,
+          deviceContext,
+          issueText: "",
+        });
+        if (!result?.is_device_damage || result?.needs_retake) {
+          clearAiResultBox();
+          showIssueValidationWarning(
+            result?.reason ||
+              "Foto belum menunjukkan kerusakan perangkat yang jelas. Coba foto ulang lebih dekat dan terang.",
+          );
+          return false;
+        }
+        renderPhotoOnlyDiagnosis(result, deviceContext);
+        return result;
+      } catch (err) {
+        clearAiResultBox();
+        showIssueValidationWarning(
+          err?.message || "Gagal menganalisis foto. Coba lagi.",
+        );
+        return false;
+      } finally {
+        setAiLoadingState(false);
+      }
     }
 
     let p;
     try {
       p = _rcRunAi(e);
     } finally {
-      if (empty && ta) ta.value = "";
+      setAiLoadingState(false);
     }
 
-    return Promise.resolve(p)
-      .then((res) => {
-        if (typeof currentDiagnosis !== "undefined" && currentDiagnosis) {
-          rcSave("rc_last_diagnosis", currentDiagnosis);
-        }
-        return res;
-      })
-      .finally(() => {
-        setAiLoadingState(false);
-      });
-  };
-}
-
-function setAiLoadingState(isLoading) {
-  const loader =
-    rcEl("aiLoading") ||
-    rcEl("aiLoadingState") ||
-    document.querySelector("[data-ai-loading]");
-  if (loader) {
-    loader.classList.toggle("hidden", !isLoading);
-  }
-  const btn = rcEl("aiSubmitBtn");
-  if (btn) {
-    btn.disabled = isLoading;
-  }
-}
-
-function showIssueValidationWarning(message) {
-  setAiLoadingState(false);
-  let alertBox = rcEl("issueValidationAlert");
-  const ta = rcEl("issueInput");
-  if (!alertBox && ta?.parentElement) {
-    alertBox = document.createElement("p");
-    alertBox.id = "issueValidationAlert";
-    alertBox.className =
-      "mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900";
-    ta.parentElement.appendChild(alertBox);
-  }
-  if (alertBox) {
-    alertBox.textContent = message;
-    alertBox.classList.remove("hidden");
-  } else {
-    alert(message);
-  }
-  ta?.focus();
-}
-
-if (typeof runAiDiagnosis === "function") {
-  const _rcRunAi = runAiDiagnosis;
-  window.runAiDiagnosis = function (e) {
-    e.preventDefault();
-    if (!rcVal("deviceType")) {
-      alert("Pilih jenis perangkat terlebih dahulu.");
-      return;
-    }
-    if (
-      rcVal("deviceBrand") === "Merk Lainnya" &&
-      !rcVal("deviceBrandManual").trim()
-    ) {
-      alert("Ketik nama merek perangkatmu pada kolom Merek.");
-      rcEl("deviceBrandManual")?.focus();
-      return;
-    }
-
-    const ta = rcEl("issueInput");
-    const rawIssue = ta?.value.trim() || "";
-    const hasPhoto =
-      typeof photos !== "undefined" && Object.values(photos).some(Boolean);
-
-    if (!rawIssue && !hasPhoto) {
-      showIssueValidationWarning(
-        "Isi deskripsi gejala kerusakan (contoh: layar bergaris, baterai cepat habis) ATAU unggah foto perangkat.",
-      );
-      return;
-    }
-
-    if (rawIssue) {
-      const check = validateIssueDescription(rawIssue);
-      if (!check.ok) {
-        showIssueValidationWarning(
-          "Deskripsi kerusakan belum jelas. Jelaskan gejala perangkat secara singkat.",
-        );
-        return;
+    return Promise.resolve(p).then((res) => {
+      if (typeof currentDiagnosis !== "undefined" && currentDiagnosis) {
+        rcSave("rc_last_diagnosis", currentDiagnosis);
       }
-    }
-
-    rcEl("issueValidationAlert")?.classList.add("hidden");
-    setAiLoadingState(true);
-
-    const empty = !rawIssue;
-    if (empty && ta) {
-      ta.value = "(Tidak ada deskripsi teks — analisis berdasarkan foto)";
-    }
-
-    const p = _rcRunAi(e);
-    if (empty && ta) ta.value = "";
-
-    return Promise.resolve(p)
-      .then((res) => {
-        if (typeof currentDiagnosis !== "undefined" && currentDiagnosis) {
-          rcSave("rc_last_diagnosis", currentDiagnosis);
-        }
-        return res;
-      })
-      .finally(() => {
-        setAiLoadingState(false);
-      });
+      return res;
+    });
   };
 }
 

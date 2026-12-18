@@ -6,6 +6,9 @@ const SUPABASE_ANON_KEY = "sb_publishable_aP3xQw0idt0iJXarVQREuA_pFrfVv7R";
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+window.RC_SUPABASE_URL = SUPABASE_URL;
+window.RC_SUPABASE_ANON_KEY = SUPABASE_ANON_KEY;
+
 // Normalisasi nomor HP/WA Indonesia ke format 628xxx
 function normalizePhone62(raw) {
   let num = String(raw || "").replace(/\D/g, "");
