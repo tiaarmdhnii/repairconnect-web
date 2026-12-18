@@ -1,6 +1,9 @@
 (function () {
   const MAX_RADIUS_KM = 8;
-  const TOMTOM_API_KEY = "Rd0sFEyBhP9CYbAmn76kAhmF4azYeWlP";
+  const TOMTOM_API_KEY =
+    window.RC_TOMTOM_API_KEY ||
+    document.querySelector('meta[name="tomtom-api-key"]')?.content ||
+    "";
   const qs = new URLSearchParams(window.location.search);
   let storedCat = null;
   try {
