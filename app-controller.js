@@ -355,7 +355,7 @@ if (typeof runAiDiagnosis === "function") {
       const check = validateIssueDescription(rawIssue);
       if (!check.ok) {
         showIssueValidationWarning(
-          "Deskripsi kerusakan belum jelas (hindari ketikan acak seperti 'wkwk' atau 'akakwkwkw'). Jelaskan gejala perangkat secara singkat.",
+          "Deskripsi kerusakan belum jelas. Jelaskan gejala perangkat secara singkat.",
         );
         return;
       }
