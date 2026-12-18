@@ -116,9 +116,7 @@ function renderPhotoSlots() {
           aria-label="Hapus foto tampak ${labelText}"
           title="Hapus foto"
           class="hidden absolute -top-2 right-1 sm:right-3 z-20 w-6 h-6 rounded-full bg-white border border-slate-300 text-slate-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300 shadow flex items-center justify-center text-xs font-bold transition"
-        >
-          &times;
-        </button>
+        >&times;</button>
         <label class="cursor-pointer block">
           <div id="preview-${a}" class="aspect-square max-w-[140px] mx-auto border-2 border-dashed border-slate-200 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 text-2xl hover:bg-slate-100 overflow-hidden">
             <i class="fa-solid fa-camera"></i>
@@ -150,7 +148,7 @@ function removeAnglePhoto(angle, event) {
   document.getElementById("remove-photo-" + angle)?.classList.add("hidden");
   document.getElementById("issueValidationAlert")?.classList.add("hidden");
   if (typeof clearAiResultBox === "function") clearAiResultBox();
-}");
+}
 
 function handleAnglePhoto(angle, e) {
   const file = e.target.files[0];
@@ -164,7 +162,7 @@ function handleAnglePhoto(angle, e) {
   document.getElementById("preview-" + angle).innerHTML =
     `<img src="${URL.createObjectURL(file)}" class="w-full h-full object-cover" alt="Tampak ${ANGLE_LABEL[angle]}">`;
   document.getElementById("remove-photo-" + angle)?.classList.remove("hidden");
-  }
+}
 
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
