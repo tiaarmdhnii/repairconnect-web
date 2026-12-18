@@ -299,74 +299,26 @@ async function rcAnalyzePhotosOnly({
   return data;
 }
 
-function renderPhotoOnlyDiagnosis(result, deviceContext) {
-  const card = rcEl("aiResultCard");
-  let box = rcEl("aiResult");
-
-  if (!box && card) {
-    box = document.createElement("div");
-    box.id = "aiResult";
-    box.className = "mt-3";
-    card.prepend(box);
-  }
-  if (!box) return;
-
+function buildIssueTextFromVisualResult(result) {
+  const part = String(result?.detected_part || result?.component || "").trim();
   const findings = Array.isArray(result?.visual_findings)
-    ? result.visual_findings
+    ? result.visual_findings.map((x) => String(x || "").trim()).filter(Boolean)
     : [];
-  const rawConf = Number(result?.confidence);
-  const conf = Number.isFinite(rawConf)
-    ? `${Math.round(rawConf <= 1 ? rawConf * 100 : rawConf)}%`
-    : "-";
+  const code = String(result?.damage_code || "").toLowerCase();
 
-  box.classList.remove("hidden");
-  box.innerHTML = `
-    <div class="rounded-2xl border border-blue-200 bg-blue-50/70 p-4 space-y-2 text-xs text-slate-800">
-      <div class="flex items-center justify-between gap-2">
-        <span class="font-bold text-blue-900">Analisis Visual AI (Foto Saja)</span>
-        <span class="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 border border-slate-200">Keyakinan: ${escapeHtml(conf)}</span>
-      </div>
-      <p><strong>Perangkat terdeteksi:</strong> ${escapeHtml(result?.device_guess || deviceContext?.type || "-")} • <strong>Bagian:</strong> ${escapeHtml(result?.detected_part || result?.component || "-")}</p>
-      ${findings.length ? `<ul class="list-disc pl-5 space-y-1">${findings.map((f) => `<li>${escapeHtml(f)}</li>`).join("")}</ul>` : ""}
-      ${result?.reason ? `<p class="text-slate-600">${escapeHtml(result.reason)}</p>` : ""}
-    </div>
-  `;
-}
+  const fallbackByCode = {
+    battery_casing: "baterai drop casing rusak",
+    charging_port: "port charger rusak",
+    hinge: "engsel patah",
+    camera: "kamera buram rusak",
+    mainboard: "mati total mainboard",
+    lcd: "lcd layar retak pecah",
+  };
 
-function applyVisualAnalysisToResult(result, deviceContext) {
-  const card = rcEl("aiResultCard");
-  const mappedIssue =
-    result?.damage_code === "battery_casing"
-      ? "baterai drop casing rusak"
-      : result?.damage_code === "charging_port"
-        ? "port charger rusak"
-        : result?.damage_code === "hinge"
-          ? "engsel patah"
-          : result?.damage_code === "camera"
-            ? "kamera buram rusak"
-            : result?.damage_code === "mainboard"
-              ? "mati total mainboard"
-              : "lcd layar retak pecah";
-
-  const ta = rcEl("issueInput");
-  const prevVal = ta ? ta.value : "";
-  if (typeof window.analyzeProblem === "function" && ta) {
-    ta.value = mappedIssue;
-    try {
-      window.analyzeProblem();
-    } catch (e) {
-      console.warn("Fallback analyzeProblem gagal:", e);
-    } finally {
-      ta.value = prevVal;
-    }
-  }
-
-  renderPhotoOnlyDiagnosis(result, deviceContext);
-
-  if (card) {
-    card.classList.remove("hidden");
-    card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
+  const detail = findings.length
+    ? findings.join(", ")
+    : fallbackByCode[code] || "lcd layar retak pecah";
+  return [part, detail].filter(Boolean).join(" - ");
 }
 
 if (typeof runAiDiagnosis === "function") {
@@ -438,7 +390,21 @@ if (typeof runAiDiagnosis === "function") {
           );
           return false;
         }
-        applyVisualAnalysisToResult(result, deviceContext);
+
+        const prevIssue = ta ? ta.value : "";
+        const syntheticIssue = buildIssueTextFromVisualResult(result);
+        if (ta) ta.value = syntheticIssue;
+        try {
+          await _rcRunAi(e);
+        } finally {
+          if (ta) ta.value = prevIssue;
+        }
+
+        const card = rcEl("aiResultCard");
+        if (card) {
+          card.classList.remove("hidden");
+          card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
         if (typeof currentDiagnosis !== "undefined" && currentDiagnosis) {
           rcSave("rc_last_diagnosis", currentDiagnosis);
         }
@@ -454,21 +420,16 @@ if (typeof runAiDiagnosis === "function") {
       }
     }
 
-    let p;
-    try {
-      p = _rcRunAi(e);
-    } finally {
-      setAiLoadingState(false);
-    }
-
-    return Promise.resolve(p).then((res) => {
-      if (typeof currentDiagnosis !== "undefined" && currentDiagnosis) {
-        rcSave("rc_last_diagnosis", currentDiagnosis);
-      }
-      return res;
-    });
-  };
-}
+    return Promise.resolve(_rcRunAi(e))
+      .then((res) => {
+        if (typeof currentDiagnosis !== "undefined" && currentDiagnosis) {
+          rcSave("rc_last_diagnosis", currentDiagnosis);
+        }
+        return res;
+      })
+      .finally(() => {
+        setAiLoadingState(false);
+      });
 
 /* ---------------------------------------------------------------------
    2. REKOMENDASI TOKO NYATA SESUAI TITIK GPS PENGGUNA (MAKS 8 KM)
@@ -1974,7 +1935,10 @@ window.addEventListener("storage", (event) => {
   // Opsional: isi URL Supabase Edge Function jika sudah menghubungkan Google Places API
   // Contoh: "https://xxxx.supabase.co/functions/v1/nearby-repair-shops"
   const PLACES_PROXY_URL = window.RC_PLACES_PROXY_URL || "";
-  const TOMTOM_API_KEY = "Rd0sFEyBhP9CYbAmn76kAhmF4azYeWlP";
+  const TOMTOM_API_KEY =
+  window.RC_TOMTOM_API_KEY ||
+  document.querySelector('meta[name="tomtom-api-key"]')?.content ||
+  "";
 
   async function queryTomTom(lat, lng, radiusM, onBatch) {
     if (!TOMTOM_API_KEY) {
