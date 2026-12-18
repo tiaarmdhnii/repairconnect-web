@@ -95,8 +95,8 @@ function syncFormState() {
   rcEl("photoSlots")?.classList.toggle("opacity-50", !type);
   rcEl("photoSlots")?.classList.toggle("pointer-events-none", !type);
   document
-    .querySelectorAll("#photoSlots input")
-    .forEach((i) => (i.disabled = !type));
+    .querySelectorAll("#photoSlots button[id^='remove-photo-']")
+    .forEach((b) => (b.disabled = !type));
   rcEl("formLockHint")?.classList.toggle("hidden", !!type);
 }
 
