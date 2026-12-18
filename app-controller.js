@@ -128,6 +128,62 @@ if (typeof getDeviceSelection === "function") {
   };
 }
 
+function validateIssueDescription(rawText) {
+  const text = String(rawText || "").trim();
+  if (!text) {
+    return { ok: false, reason: "empty" };
+  }
+
+  const lower = text.toLowerCase();
+  const compact = lower.replace(/[^a-z0-9]/g, "");
+
+  // Pola tawa / keyboard mash / filler umum
+  const nonsenseExactOrPattern =
+    /^(w+k+)+$|^(a+k+)+$|^(h+a+)+$|^(h+e+)+$|^(h+i+)+$|^(x+d+)+$|^(q+w+e+r+t+y+)+$|^(a+s+d+f+)+$|^(z+x+c+v+)+$|^(test|testing| coba|asdf|qwerty|abc|123)+$/i;
+  if (nonsenseExactOrPattern.test(compact)) {
+    return { ok: false, reason: "gibberish" };
+  }
+
+  // Karakter berulang ekstrem (misal: "aaaaaaa", ".....")
+  if (/(.)\1{4,}/.test(lower)) {
+    return { ok: false, reason: "repeated_char" };
+  }
+
+  // Token kata (huruf saja)
+  const words = lower.match(/[a-z]{2,}/g) || [];
+  if (words.length === 0) {
+    return { ok: false, reason: "no_words" };
+  }
+
+  // Jika semua kata pendek & berpola tawa/acak tanpa kata domain kerusakan
+  const domainKeywords =
+    /(mati|nyala|restart|boot|loop|blank|layar|lcd|touchscreen|sentuh|baterai|drop|ngecas|cas|charger|keyboard|trackpad|engsel|retak|pecah|air|tumpah|panas|overheat|lemot|lag|suara|speaker|mic|kamera|sinyal|wifi|bluetooth|port|usb|ic|motherboard|short|konslet|error|blue ?screen|bsod)/;
+
+  const allLaughLike = words.every((w) =>
+    /^(wk|ak|ha|he|hi|hu|cie|lol|anj)+$/.test(w),
+  );
+  if (allLaughLike && !domainKeywords.test(lower)) {
+    return { ok: false, reason: "laugh" };
+  }
+
+  // Terlalu pendek & bukan istilah teknis singkat (misal "ok", "ya", "p")
+  const shortAllowed =
+    /^(lcd|bsod|ram|ssd|hdd|usb|mic|wifi|mati|blank|lemot|drop)$/;
+  if (text.length < 4 && !shortAllowed.test(lower)) {
+    return { ok: false, reason: "too_short" };
+  }
+
+  // Rasio vokal sangat rendah (indikasi konsonan acak)
+  if (compact.length >= 6) {
+    const vowels = (compact.match(/[aiueo]/g) || []).length;
+    if (vowels / compact.length < 0.18 && !domainKeywords.test(lower)) {
+      return { ok: false, reason: "consonant_mash" };
+    }
+  }
+
+  return { ok: true };
+}
+
 if (typeof runAiDiagnosis === "function") {
   const _rcRunAi = runAiDiagnosis;
   window.runAiDiagnosis = function (e) {
@@ -144,23 +200,50 @@ if (typeof runAiDiagnosis === "function") {
       rcEl("deviceBrandManual")?.focus();
       return;
     }
+
     const ta = rcEl("issueInput");
-    const hasPhoto = Object.values(photos).some(Boolean);
-    if (!ta.value.trim() && !hasPhoto) {
-      alert(
-        "Isi deskripsi gejala ATAU unggah minimal satu foto (cukup salah satu).",
+    const rawIssue = ta?.value.trim() || "";
+    const hasPhoto =
+      typeof photos !== "undefined" && Object.values(photos).some(Boolean);
+
+    if (!rawIssue && !hasPhoto) {
+      showIssueValidationWarning(
+        "Isi deskripsi gejala kerusakan (contoh: layar bergaris, baterai cepat habis) ATAU unggah foto perangkat.",
       );
       return;
     }
-    const empty = !ta.value.trim();
-    if (empty)
+
+    if (rawIssue) {
+      const check = validateIssueDescription(rawIssue);
+      if (!check.ok) {
+        showIssueValidationWarning(
+          "Deskripsi kerusakan belum jelas (hindari ketikan acak seperti 'wkwk' atau 'akakwkwkw'). Jelaskan gejala perangkat secara singkat.",
+        );
+        return;
+      }
+    }
+
+    rcEl("issueValidationAlert")?.classList.add("hidden");
+    setAiLoadingState(true);
+
+    const empty = !rawIssue;
+    if (empty && ta) {
       ta.value = "(Tidak ada deskripsi teks — analisis berdasarkan foto)";
+    }
+
     const p = _rcRunAi(e);
-    if (empty) ta.value = "";
-    Promise.resolve(p).then(() => {
-      if (currentDiagnosis) rcSave("rc_last_diagnosis", currentDiagnosis);
-    });
-    return p;
+    if (empty && ta) ta.value = "";
+
+    return Promise.resolve(p)
+      .then((res) => {
+        if (typeof currentDiagnosis !== "undefined" && currentDiagnosis) {
+          rcSave("rc_last_diagnosis", currentDiagnosis);
+        }
+        return res;
+      })
+      .finally(() => {
+        setAiLoadingState(false);
+      });
   };
 }
 
