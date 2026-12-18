@@ -2971,3 +2971,185 @@ window.addEventListener("storage", (event) => {
     };
   }
 })();
+
+// =====================================================================
+// FITUR OPSI SPAREPART: ORI / KW (SINKRON DIAGNOSA & WHATSAPP)
+// =====================================================================
+(function () {
+  const QUALITY_KEY = "rc_part_quality";
+  window.rcPartQuality = localStorage.getItem(QUALITY_KEY) || "all"; // "all" | "ori" | "kw"
+
+  const QUALITY_META = {
+    all: { label: "Semua (Ori & KW)", short: "Ori / KW", partMult: 1 },
+    ori: { label: "Original / OEM", short: "Ori", partMult: 1.15 },
+    kw: { label: "KW / Kompatibel", short: "KW", partMult: 0.65 },
+  };
+
+  function parseIdrNumbers(text) {
+    const matches = [...String(text || "").matchAll(/Rp\s*([\d.]+)/gi)];
+    return matches
+      .map((m) => Number(m[1].replace(/\./g, "")))
+      .filter((n) => Number.isFinite(n) && n >= 10000);
+  }
+
+  function fmtIdr(n) {
+    return "Rp " + Math.round(n).toLocaleString("id-ID");
+  }
+
+  function computeQualityRange(partText, feeText, quality) {
+    const nums = parseIdrNumbers(partText);
+    if (!nums.length) return null;
+    const low = nums[0];
+    const high = nums[nums.length - 1];
+    const mult = QUALITY_META[quality]?.partMult ?? 1;
+
+    const qLow = quality === "ori" ? Math.max(low, low * mult) : low * mult;
+    const qHigh = quality === "ori" ? Math.max(high, high * mult) : high * mult;
+
+    const feeNums = parseIdrNumbers(feeText);
+    const feeMid = feeNums.length
+      ? (feeNums[0] + feeNums[feeNums.length - 1]) / 2
+      : 0;
+
+    return {
+      partText:
+        qLow === qHigh ? fmtIdr(qLow) : `${fmtIdr(qLow)} - ${fmtIdr(qHigh)}`,
+      totalText: feeMid
+        ? `${fmtIdr(qLow + feeMid)} - ${fmtIdr(qHigh + feeMid)}`
+        : null,
+    };
+  }
+
+  function syncCurrentDiagnosisQuality() {
+    if (typeof currentDiagnosis === "undefined" || !currentDiagnosis) return;
+    const q = window.rcPartQuality;
+    currentDiagnosis.quality = QUALITY_META[q]?.short || "Ori / KW";
+
+    const firstCard = document.querySelector("#resPossibilities > div");
+    const totalEl = firstCard?.querySelector(".bg-blue-600 p.text-lg");
+    if (totalEl && q !== "all") {
+      const basePrice = (
+        currentDiagnosis.basePrice ||
+        currentDiagnosis.price ||
+        ""
+      ).replace(/\s*\[(Ori|KW)\]/gi, "");
+      currentDiagnosis.basePrice = basePrice;
+      currentDiagnosis.price = `${totalEl.textContent.trim()} [${QUALITY_META[q].short}]`;
+    }
+  }
+
+  function renderQualityToolbar() {
+    const listBox = document.getElementById("resPossibilities");
+    if (!listBox || !listBox.children.length) return;
+
+    let bar = document.getElementById("rcQualityBar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "rcQualityBar";
+      bar.className =
+        "mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs";
+      listBox.parentElement?.insertBefore(bar, listBox);
+    }
+
+    const q = window.rcPartQuality;
+    bar.innerHTML = `
+      <span class="font-semibold text-slate-700">Acuan Sparepart:</span>
+      <div class="inline-flex rounded-lg bg-white p-0.5 border border-slate-200 gap-1">
+        ${["all", "ori", "kw"]
+          .map((mode) => {
+            const active = q === mode;
+            return `<button type="button" data-rc-quality="${mode}" class="px-2.5 py-1 rounded-md font-bold transition ${
+              active
+                ? "bg-blue-600 text-white"
+                : "text-slate-600 hover:bg-slate-100"
+            }">${QUALITY_META[mode].short}</button>`;
+          })
+          .join("")}
+      </div>
+    `;
+
+    bar.querySelectorAll("[data-rc-quality]").forEach((btn) => {
+      btn.onclick = () => {
+        window.rcPartQuality = btn.dataset.rcQuality;
+        localStorage.setItem(QUALITY_KEY, window.rcPartQuality);
+        applyQualityToCards();
+      };
+    });
+  }
+
+  function applyQualityToCards() {
+    const listBox = document.getElementById("resPossibilities");
+    if (!listBox) return;
+    renderQualityToolbar();
+
+    const q = window.rcPartQuality;
+    Array.from(listBox.children).forEach((card) => {
+      const boxes = card.querySelectorAll(".grid.grid-cols-2 > div p");
+      const partEl = boxes[0];
+      const feeEl = boxes[1];
+      const totalBox = card.querySelector(".bg-blue-600");
+      const totalEl = totalBox?.querySelector("p.text-lg");
+      if (!partEl || !totalEl) return;
+
+      if (!card.dataset.rcBasePart) {
+        card.dataset.rcBasePart = partEl.textContent;
+        card.dataset.rcBaseTotal = totalEl.textContent;
+      }
+
+      if (q === "all") {
+        partEl.textContent = card.dataset.rcBasePart;
+        totalEl.textContent = card.dataset.rcBaseTotal;
+        card.querySelector(".rc-quality-note")?.remove();
+        return;
+      }
+
+      const calc = computeQualityRange(
+        card.dataset.rcBasePart,
+        feeEl?.textContent || "",
+        q,
+      );
+      if (!calc) return;
+
+      partEl.textContent = `${calc.partText} (${QUALITY_META[q].short})`;
+      if (calc.totalText) totalEl.textContent = calc.totalText;
+
+      let note = card.querySelector(".rc-quality-note");
+      if (!note) {
+        note = document.createElement("p");
+        note.className =
+          "rc-quality-note text-[11px] text-amber-700 font-medium";
+        totalBox?.insertAdjacentElement("afterend", note);
+      }
+      note.textContent = `Simulasi ${QUALITY_META[q].label} (konfirmasi ketersediaan & garansi stok ke toko).`;
+    });
+
+    syncCurrentDiagnosisQuality();
+  }
+
+  const origRender = window.renderDiagnosisResult;
+  if (typeof origRender === "function") {
+    window.renderDiagnosisResult = function (...args) {
+      const res = origRender.apply(this, args);
+      setTimeout(applyQualityToCards, 0);
+      return res;
+    };
+  }
+
+  const origWA = window.sendWhatsApp;
+  if (typeof origWA === "function") {
+    window.sendWhatsApp = function (shopName, phone, ...rest) {
+      syncCurrentDiagnosisQuality();
+      return origWA.call(this, shopName, phone, ...rest);
+    };
+  }
+
+  const obs = new MutationObserver(() => {
+    const listBox = document.getElementById("resPossibilities");
+    if (listBox?.children.length && !document.getElementById("rcQualityBar")) {
+      applyQualityToCards();
+    }
+  });
+  if (document.body) {
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+})();
