@@ -139,7 +139,7 @@ function validateIssueDescription(rawText) {
 
   // Pola tawa / keyboard mash / filler umum
   const nonsenseExactOrPattern =
-    /^(w+k+)+$|^(a+k+)+$|^(h+a+)+$|^(h+e+)+$|^(h+i+)+$|^(x+d+)+$|^(q+w+e+r+t+y+)+$|^(a+s+d+f+)+$|^(z+x+c+v+)+$|^(test|testing| coba|asdf|qwerty|abc|123)+$/i;
+    /^(w+k+)+$|^(a+k+)+$|^(h+a+)+$|^(h+e+)+$|^(h+i+)+$|^(x+d+)+$|^(q+w+e+r+t+y+)+$|^(a+s+d+f+)+$|^(z+x+c+v+)+$|^(test|testing|coba|asdf|qwerty|abc|123)+$/i;
   if (nonsenseExactOrPattern.test(compact)) {
     return { ok: false, reason: "gibberish" };
   }
@@ -182,6 +182,40 @@ function validateIssueDescription(rawText) {
   }
 
   return { ok: true };
+}
+
+function setAiLoadingState(isLoading) {
+  const loader =
+    rcEl("aiLoading") ||
+    rcEl("aiLoadingState") ||
+    document.querySelector("[data-ai-loading]");
+  if (loader) {
+    loader.classList.toggle("hidden", !isLoading);
+  }
+  const btn = rcEl("aiSubmitBtn");
+  if (btn) {
+    btn.disabled = isLoading;
+  }
+}
+
+function showIssueValidationWarning(message) {
+  setAiLoadingState(false);
+  let alertBox = rcEl("issueValidationAlert");
+  const ta = rcEl("issueInput");
+  if (!alertBox && ta?.parentElement) {
+    alertBox = document.createElement("p");
+    alertBox.id = "issueValidationAlert";
+    alertBox.className =
+      "mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900";
+    ta.parentElement.appendChild(alertBox);
+  }
+  if (alertBox) {
+    alertBox.textContent = message;
+    alertBox.classList.remove("hidden");
+  } else {
+    alert(message);
+  }
+  ta?.focus();
 }
 
 if (typeof runAiDiagnosis === "function") {
