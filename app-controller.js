@@ -300,13 +300,23 @@ async function rcAnalyzePhotosOnly({
 }
 
 function renderPhotoOnlyDiagnosis(result, deviceContext) {
-  const box = rcEl("aiResult");
+  const card = rcEl("aiResultCard");
+  let box = rcEl("aiResult");
+
+  if (!box && card) {
+    box = document.createElement("div");
+    box.id = "aiResult";
+    box.className = "mt-3";
+    card.prepend(box);
+  }
   if (!box) return;
+
   const findings = Array.isArray(result?.visual_findings)
     ? result.visual_findings
     : [];
-  const conf = Number.isFinite(Number(result?.confidence))
-    ? `${Math.round(Number(result.confidence) * (Number(result.confidence) <= 1 ? 100 : 1))}%`
+  const rawConf = Number(result?.confidence);
+  const conf = Number.isFinite(rawConf)
+    ? `${Math.round(rawConf <= 1 ? rawConf * 100 : rawConf)}%`
     : "-";
 
   box.classList.remove("hidden");
@@ -316,7 +326,7 @@ function renderPhotoOnlyDiagnosis(result, deviceContext) {
         <span class="font-bold text-blue-900">Analisis Visual AI (Foto Saja)</span>
         <span class="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 border border-slate-200">Keyakinan: ${escapeHtml(conf)}</span>
       </div>
-      <p><strong>Perangkat terdeteksi:</strong> ${escapeHtml(result?.device_guess || deviceContext?.type || "-")} • <strong>Bagian:</strong> ${escapeHtml(result?.detected_part || "-")}</p>
+      <p><strong>Perangkat terdeteksi:</strong> ${escapeHtml(result?.device_guess || deviceContext?.type || "-")} • <strong>Bagian:</strong> ${escapeHtml(result?.detected_part || result?.component || "-")}</p>
       ${findings.length ? `<ul class="list-disc pl-5 space-y-1">${findings.map((f) => `<li>${escapeHtml(f)}</li>`).join("")}</ul>` : ""}
       ${result?.reason ? `<p class="text-slate-600">${escapeHtml(result.reason)}</p>` : ""}
     </div>
