@@ -323,6 +323,42 @@ function renderPhotoOnlyDiagnosis(result, deviceContext) {
   `;
 }
 
+function applyVisualAnalysisToResult(result, deviceContext) {
+  const card = rcEl("aiResultCard");
+  const mappedIssue =
+    result?.damage_code === "battery_casing"
+      ? "baterai drop casing rusak"
+      : result?.damage_code === "charging_port"
+        ? "port charger rusak"
+        : result?.damage_code === "hinge"
+          ? "engsel patah"
+          : result?.damage_code === "camera"
+            ? "kamera buram rusak"
+            : result?.damage_code === "mainboard"
+              ? "mati total mainboard"
+              : "lcd layar retak pecah";
+
+  const ta = rcEl("issueInput");
+  const prevVal = ta ? ta.value : "";
+  if (typeof window.analyzeProblem === "function" && ta) {
+    ta.value = mappedIssue;
+    try {
+      window.analyzeProblem();
+    } catch (e) {
+      console.warn("Fallback analyzeProblem gagal:", e);
+    } finally {
+      ta.value = prevVal;
+    }
+  }
+
+  renderPhotoOnlyDiagnosis(result, deviceContext);
+
+  if (card) {
+    card.classList.remove("hidden");
+    card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
 if (typeof runAiDiagnosis === "function") {
   const _rcRunAi = runAiDiagnosis;
   window.runAiDiagnosis = async function (e) {
@@ -392,7 +428,10 @@ if (typeof runAiDiagnosis === "function") {
           );
           return false;
         }
-        renderPhotoOnlyDiagnosis(result, deviceContext);
+        applyVisualAnalysisToResult(result, deviceContext);
+        if (typeof currentDiagnosis !== "undefined" && currentDiagnosis) {
+          rcSave("rc_last_diagnosis", currentDiagnosis);
+        }
         return result;
       } catch (err) {
         clearAiResultBox();
