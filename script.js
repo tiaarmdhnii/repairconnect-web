@@ -104,18 +104,53 @@ function renderPhotoSlots() {
   const box = document.getElementById("photoSlots");
   if (!box) return;
   box.innerHTML = Object.keys(ANGLE_LABEL)
-    .map(
-      (a) => `
-    <label class="cursor-pointer text-center">
-      <div id="preview-${a}" class="aspect-square max-w-[140px] mx-auto border-2 border-dashed border-slate-200 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 text-2xl hover:bg-slate-100 overflow-hidden">
-        <i class="fa-solid fa-camera"></i>
-      </div>
-      <span class="text-[11px] font-semibold text-slate-700 mt-1 block">Tampak ${ANGLE_LABEL[a][0].toUpperCase() + ANGLE_LABEL[a].slice(1)}</span>
-      <input type="file" accept="image/*" class="hidden" onchange="handleAnglePhoto('${a}', event)" />
-    </label>`,
-    )
+    .map((a) => {
+      const labelText =
+        ANGLE_LABEL[a][0].toUpperCase() + ANGLE_LABEL[a].slice(1);
+      return `
+      <div class="relative text-center">
+        <button
+          type="button"
+          id="remove-photo-${a}"
+          onclick="removeAnglePhoto('${a}', event)"
+          aria-label="Hapus foto tampak ${labelText}"
+          title="Hapus foto"
+          class="hidden absolute -top-2 right-1 sm:right-3 z-20 w-6 h-6 rounded-full bg-white border border-slate-300 text-slate-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300 shadow flex items-center justify-center text-xs font-bold transition"
+        >
+          &times;
+        </button>
+        <label class="cursor-pointer block">
+          <div id="preview-${a}" class="aspect-square max-w-[140px] mx-auto border-2 border-dashed border-slate-200 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 text-2xl hover:bg-slate-100 overflow-hidden">
+            <i class="fa-solid fa-camera"></i>
+          </div>
+          <span class="text-[11px] font-semibold text-slate-700 mt-1 block">Tampak ${labelText}</span>
+          <input id="photo-input-${a}" type="file" accept="image/*" class="hidden" onchange="handleAnglePhoto('${a}', event)" />
+        </label>
+      </div>`;
+    })
     .join("");
 }
+
+function removeAnglePhoto(angle, event) {
+  event?.preventDefault();
+  event?.stopPropagation();
+
+  if (angle in photos) {
+    photos[angle] = null;
+  }
+
+  const input = document.getElementById("photo-input-" + angle);
+  if (input) input.value = "";
+
+  const preview = document.getElementById("preview-" + angle);
+  if (preview) {
+    preview.innerHTML = `<i class="fa-solid fa-camera"></i>`;
+  }
+
+  document.getElementById("remove-photo-" + angle)?.classList.add("hidden");
+  document.getElementById("issueValidationAlert")?.classList.add("hidden");
+  if (typeof clearAiResultBox === "function") clearAiResultBox();
+}");
 
 function handleAnglePhoto(angle, e) {
   const file = e.target.files[0];
@@ -128,7 +163,8 @@ function handleAnglePhoto(angle, e) {
   photos[angle] = file;
   document.getElementById("preview-" + angle).innerHTML =
     `<img src="${URL.createObjectURL(file)}" class="w-full h-full object-cover" alt="Tampak ${ANGLE_LABEL[angle]}">`;
-}
+  document.getElementById("remove-photo-" + angle)?.classList.remove("hidden");
+  }
 
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
