@@ -128,60 +128,164 @@ if (typeof getDeviceSelection === "function") {
   };
 }
 
-function validateIssueDescription(rawText) {
+function clearAiResultBox() {
+  ["aiResult", "estimationResult"].forEach((id) => {
+    const el = rcEl(id);
+    if (!el) return;
+    el.innerHTML = "";
+    el.classList.add("hidden");
+  });
+}
+
+function validateIssueDescription(rawText, options = {}) {
   const text = String(rawText || "").trim();
+  const hasPhoto = Boolean(options.hasPhoto);
+
   if (!text) {
-    return { ok: false, reason: "empty" };
+    return hasPhoto ? { ok: true } : { ok: false, reason: "empty" };
   }
 
   const lower = text.toLowerCase();
   const compact = lower.replace(/[^a-z0-9]/g, "");
 
-  // Pola tawa / keyboard mash / filler umum
   const nonsenseExactOrPattern =
     /^(w+k+)+$|^(a+k+)+$|^(h+a+)+$|^(h+e+)+$|^(h+i+)+$|^(x+d+)+$|^(q+w+e+r+t+y+)+$|^(a+s+d+f+)+$|^(z+x+c+v+)+$|^(test|testing|coba|asdf|qwerty|abc|123)+$/i;
   if (nonsenseExactOrPattern.test(compact)) {
     return { ok: false, reason: "gibberish" };
   }
 
-  // Karakter berulang ekstrem (misal: "aaaaaaa", ".....")
   if (/(.)\1{4,}/.test(lower)) {
     return { ok: false, reason: "repeated_char" };
   }
 
-  // Token kata (huruf saja)
+  const damageKeywords =
+    /(rusak|pecah|retak|gompel|penyok|bengkok|kembung|bocor|terbakar|gosong|konslet|short|mati|off|blank|hitam|gelap|redup|kedip|berkedip|bergaris|garis|shadow|tompel|baret|gores|macet|ngehang|hang|freeze|lemot|lag|lambat|restart|boot ?loop|looping|gagal|error|corrupt|bsod|blue ?screen|panas|overheat|overheating|cas|ngecas|charger|ngecharge|drop|boros|habis|ngedrop|kendor|longgar|patah|lepas|copot|hilang|tidak bisa|ga bisa|gak bisa|nggak bisa|tdk bisa|tidak mau|ga mau|gak mau|nyala|suara|sengau|sember|kresek|bisu|mute|buram|blur|berembun|air|tumpah|kemasukan|jatuh|kebanting|ketindih)/i;
+
+  const domainParts =
+    /(layar|lcd|oled|amoled|touchscreen|sentuh|baterai|batre|battery|keyboard|keycaps|trackpad|touchpad|engsel|hinge|casing|frame|backdoor|speaker|mic|mikrofon|kamera|camera|lensa|sinyal|sim|imei|wifi|bluetooth|port|usb|type ?c|lightning|jack|ic|motherboard|mainboard|logic ?board|ram|ssd|hdd|nvme|kipas|fan|heatsink|pasta|bios|windows|charger|adaptor|kabel)/i;
+
+  const hasDamageContext =
+    damageKeywords.test(lower) || domainParts.test(lower);
+
+  if (!hasPhoto && !hasDamageContext) {
+    return { ok: false, reason: "no_damage_context" };
+  }
+
   const words = lower.match(/[a-z]{2,}/g) || [];
-  if (words.length === 0) {
+  if (!hasDamageContext && words.length === 0) {
     return { ok: false, reason: "no_words" };
   }
 
-  // Jika semua kata pendek & berpola tawa/acak tanpa kata domain kerusakan
-  const domainKeywords =
-    /(mati|nyala|restart|boot|loop|blank|layar|lcd|touchscreen|sentuh|baterai|drop|ngecas|cas|charger|keyboard|trackpad|engsel|retak|pecah|air|tumpah|panas|overheat|lemot|lag|suara|speaker|mic|kamera|sinyal|wifi|bluetooth|port|usb|ic|motherboard|short|konslet|error|blue ?screen|bsod)/;
-
-  const allLaughLike = words.every((w) =>
-    /^(wk|ak|ha|he|hi|hu|cie|lol|anj)+$/.test(w),
-  );
-  if (allLaughLike && !domainKeywords.test(lower)) {
-    return { ok: false, reason: "laugh" };
-  }
-
-  // Terlalu pendek & bukan istilah teknis singkat (misal "ok", "ya", "p")
-  const shortAllowed =
-    /^(lcd|bsod|ram|ssd|hdd|usb|mic|wifi|mati|blank|lemot|drop)$/;
-  if (text.length < 4 && !shortAllowed.test(lower)) {
-    return { ok: false, reason: "too_short" };
-  }
-
-  // Rasio vokal sangat rendah (indikasi konsonan acak)
-  if (compact.length >= 6) {
-    const vowels = (compact.match(/[aiueo]/g) || []).length;
-    if (vowels / compact.length < 0.18 && !domainKeywords.test(lower)) {
-      return { ok: false, reason: "consonant_mash" };
-    }
-  }
-
   return { ok: true };
+}
+
+function setAiLoadingState(isLoading) {
+  const loader =
+    rcEl("aiLoading") ||
+    rcEl("aiLoadingState") ||
+    document.querySelector("[data-ai-loading]");
+  if (loader) {
+    loader.classList.toggle("hidden", !isLoading);
+  }
+  const btn = rcEl("aiSubmitBtn");
+  if (btn) {
+    btn.disabled = isLoading;
+  }
+}
+
+function showIssueValidationWarning(message) {
+  setAiLoadingState(false);
+  let alertBox = rcEl("issueValidationAlert");
+  const ta = rcEl("issueInput");
+  if (!alertBox && ta?.parentElement) {
+    alertBox = document.createElement("p");
+    alertBox.id = "issueValidationAlert";
+    alertBox.className =
+      "mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900";
+    ta.parentElement.appendChild(alertBox);
+  }
+  if (alertBox) {
+    alertBox.textContent = message;
+    alertBox.classList.remove("hidden");
+  } else {
+    alert(message);
+  }
+  ta?.focus();
+}
+
+if (typeof runAiDiagnosis === "function") {
+  const _rcRunAi = runAiDiagnosis;
+  window.runAiDiagnosis = function (e) {
+    if (e && typeof e.preventDefault === "function") {
+      e.preventDefault();
+    }
+    if (e && typeof e.stopImmediatePropagation === "function") {
+      e.stopImmediatePropagation();
+    }
+
+    if (!rcVal("deviceType")) {
+      alert("Pilih jenis perangkat terlebih dahulu.");
+      return false;
+    }
+    if (
+      rcVal("deviceBrand") === "Merk Lainnya" &&
+      !rcVal("deviceBrandManual").trim()
+    ) {
+      alert("Ketik nama merek perangkatmu pada kolom Merek.");
+      rcEl("deviceBrandManual")?.focus();
+      return false;
+    }
+
+    const ta = rcEl("issueInput");
+    const rawIssue = (ta?.value || "").trim();
+    const hasPhoto =
+      typeof photos !== "undefined" && Object.values(photos).some(Boolean);
+
+    if (!rawIssue && !hasPhoto) {
+      clearAiResultBox();
+      showIssueValidationWarning(
+        "Isi deskripsi gejala kerusakan (contoh: layar bergaris, baterai cepat habis) ATAU unggah foto perangkat.",
+      );
+      return false;
+    }
+
+    if (rawIssue) {
+      const check = validateIssueDescription(rawIssue, { hasPhoto });
+      if (!check.ok) {
+        clearAiResultBox();
+        showIssueValidationWarning(
+          "Deskripsi belum jelas atau bukan gejala kerusakan. Tulis keluhan perangkat (misal: LCD bergaris, baterai drop, mati total) atau unggah foto.",
+        );
+        return false;
+      }
+    }
+
+    rcEl("issueValidationAlert")?.classList.add("hidden");
+    setAiLoadingState(true);
+
+    const empty = !rawIssue;
+    if (empty && ta) {
+      ta.value = "(Tidak ada deskripsi teks — analisis berdasarkan foto)";
+    }
+
+    let p;
+    try {
+      p = _rcRunAi(e);
+    } finally {
+      if (empty && ta) ta.value = "";
+    }
+
+    return Promise.resolve(p)
+      .then((res) => {
+        if (typeof currentDiagnosis !== "undefined" && currentDiagnosis) {
+          rcSave("rc_last_diagnosis", currentDiagnosis);
+        }
+        return res;
+      })
+      .finally(() => {
+        setAiLoadingState(false);
+      });
+  };
 }
 
 function setAiLoadingState(isLoading) {
