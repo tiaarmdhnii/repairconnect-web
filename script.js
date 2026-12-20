@@ -73,12 +73,12 @@ function onModelChange() {
   const type = document.getElementById("deviceType")?.value || "";
   const brand = document.getElementById("deviceBrand")?.value || "";
   const series = document.getElementById("deviceSeries")?.value || "";
-  const manual = sel.value === MODEL_MANUAL;
+  const manual = sel?.value === MODEL_MANUAL;
   document
     .getElementById("deviceModelManual")
     .classList.toggle("hidden", !manual);
   const m = (DEVICE_MODELS[`${type}|${brand}|${series}`] || []).find(
-    (x) => x.name === sel.value,
+    (x) => x.name === sel?.value,
   );
   document.getElementById("deviceVariantList").innerHTML = (m?.variants || [])
     .map((v) => `<option value="${v}">`)
@@ -179,8 +179,10 @@ window.addEventListener("DOMContentLoaded", () => {
   updateBrandOptions();
   const saved = localStorage.getItem("rc_user_session");
   if (saved) {
-    userData = JSON.parse(saved);
-    renderDashboardView();
+    try {
+      userData = JSON.parse(saved);
+      renderDashboardView();
+    } catch (_) {}
   }
 });
 
@@ -255,7 +257,7 @@ function renderDashboardView() {
 }
 
 function handleLogout() {
-  localStorage.clear();
+  localStorage.removeItem("rc_user_session");
   location.reload();
 }
 
@@ -344,43 +346,6 @@ function getDeviceTier(sel) {
   const str = normStr((sel.series || "") + " " + (sel.model || ""));
   if (
     /rog|legion|predator|tuf|nitro|alienware|omen|loq|ultra|fold|flip|pro max|magic|redmagic/.test(
-      str,
-    )
-  ) {
-    return "gaming_flagship";
-  }
-  if (
-    /slim 1|slim 3|go 14|aspire 3|a0|a1|a2|redmi 9|redmi 10|redmi 12|redmi 13c|c series|y0|y1|y2|hot|smart|spark/.test(
-      str,
-    )
-  ) {
-    return "entry";
-  }
-  return "mid";
-}
-
-function getDeviceTier(sel) {
-  if (!sel) return "mid";
-  const brand = normStr(sel.brand);
-  const type = sel.type || "Smartphone";
-  if (type === "Laptop" && brand.includes("apple")) return "macbook";
-  if (type === "Smartphone" && brand.includes("apple")) return "iphone";
-
-  if (
-    typeof DEVICE_SERIES !== "undefined" &&
-    DEVICE_SERIES[type]?.[sel.brand]
-  ) {
-    const found = DEVICE_SERIES[type][sel.brand].find(
-      (s) => normStr(s.name) === normStr(sel.series),
-    );
-    if (found && found.tier) return found.tier;
-  }
-
-  const str = normStr(
-    (sel.series || "") + " " + (sel.model || "") + " " + (sel.variant || ""),
-  );
-  if (
-    /rog|legion|predator|tuf|nitro|alienware|omen|loq|zenbook|xps|spectre|amoled|oled|4k|ultra|fold|flip|pro max|magic|redmagic/.test(
       str,
     )
   ) {
@@ -1108,15 +1073,48 @@ function findPrice(sel, damage) {
 
 function normalizePossibilities(list, type) {
   const banned = DAMAGE_NOT_APPLICABLE[type] || [];
+  const mapDamageKey = (rawDamage, rawComponent) => {
+    const d = normStr(rawDamage);
+    const c = normStr(rawComponent);
+    if (DAMAGE_TYPES[d]) return d;
+    const text = `${d} ${c}`;
+    if (/lcd|oled|amoled|layar|garis|pecah|retak|blank|modul layar/.test(text))
+      return "lcd";
+    if (/baterai|batre|battery|kembung|drop/.test(text)) return "baterai";
+    if (/cas|charge|port|konektor|flex/.test(text)) return "charging_port";
+    if (/keyboard|tombol/.test(text)) return "keyboard";
+    if (/air|korosi|cairan|water/.test(text)) return "water_damage";
+    if (
+      /board|mainboard|motherboard|ic |mati total|short|sinyal|baseband/.test(
+        text,
+      )
+    )
+      return "motherboard";
+    if (/software|os|windows|bootloop|virus/.test(text)) return "software";
+    return "other";
+  };
+
   return (Array.isArray(list) ? list : [])
-    .map((p) => ({
-      damage: DAMAGE_TYPES[p.damage] ? p.damage : "other",
-      component: p.component || DAMAGE_TYPES[p.damage] || "Tidak diketahui",
-      confidence: Math.max(0, Math.min(100, Number(p.confidence) || 0)),
-      reason: p.reason || "",
-    }))
+    .map((p) => {
+      const rawConf = Number(p.confidence);
+      const conf = !Number.isFinite(rawConf)
+        ? 0
+        : rawConf > 0 && rawConf <= 1
+          ? rawConf * 100
+          : rawConf;
+      const damage = mapDamageKey(p.damage, p.component);
+      return {
+        damage,
+        component: p.component || DAMAGE_TYPES[damage] || "Tidak diketahui",
+        confidence: Math.max(0, Math.min(100, Math.round(conf))),
+        reason: p.reason || "",
+      };
+    })
     .filter((p) => !banned.includes(p.damage))
     .sort((a, b) => b.confidence - a.confidence)
+    .filter(
+      (p, idx, arr) => arr.findIndex((x) => x.damage === p.damage) === idx,
+    )
     .slice(0, MAX_POSSIBILITIES);
 }
 
@@ -1184,20 +1182,28 @@ function renderDiagnosisResult(r, poss, sel) {
       const part = imported
         ? `${formatForeignRange(L.partLowForeign, L.partHighForeign, L.currencyCode)} (sekitar ${rg(L.partLowIdr, L.partHighIdr)})`
         : rg(L.partLow, L.partHigh);
+      const tLow =
+        L.totalLow ??
+        (Number.isFinite(L.partLow) && Number.isFinite(L.serviceLow)
+          ? L.partLow + L.serviceLow
+          : null);
+      const tHigh =
+        L.totalHigh ??
+        (Number.isFinite(L.partHigh) && Number.isFinite(L.serviceHigh)
+          ? L.partHigh + L.serviceHigh
+          : null);
       return {
         part,
-        fee:
-          L.serviceLow !== null
-            ? rg(L.serviceLow, L.serviceHigh) +
-              (L.feeRef ? " (acuan mitra)" : "")
-            : "Ditentukan teknisi",
+        fee: Number.isFinite(L.serviceLow)
+          ? rg(L.serviceLow, L.serviceHigh) + (L.feeRef ? " (acuan mitra)" : "")
+          : "Ditentukan teknisi",
         total:
-          L.totalLow !== null
-            ? formatRupiah(Math.round((L.totalLow + L.totalHigh) / 2))
+          tLow !== null && tHigh !== null
+            ? formatRupiah(Math.round((tLow + tHigh) / 2))
             : "Belum dapat dihitung",
         totalNote:
-          L.totalLow !== null
-            ? `Rentang ${rg(L.totalLow, L.totalHigh)} · ${imported ? "part dari pencarian global + jasa mitra" : "part dari pencarian web + jasa mitra"}`
+          tLow !== null && tHigh !== null
+            ? `Rentang ${rg(tLow, tHigh)} · ${imported ? "part dari pencarian global + jasa mitra" : "part dari pencarian web + jasa mitra"}`
             : "Biaya jasa belum ditemukan",
         extra: imported
           ? `Sumber pasar luar negeri — belum termasuk ongkir internasional & bea cukai. Kurs acuan: 1 ${L.currencyCode} = ${formatRupiah(L.exchangeRate)}.`
@@ -1293,7 +1299,10 @@ function renderDiagnosisResult(r, poss, sel) {
     : `<p class="text-xs text-slate-500">AI tidak dapat menentukan kemungkinan kerusakan. Silakan periksakan ke teknisi.</p>`;
 
   // banner: kemungkinan perangkat bisa diperbaiki (%)
-  const chance = Number(String(r.repairChance ?? "").replace(/[^\d.]/g, ""));
+  let chance = Number(String(r.repairChance ?? "").replace(/[^\d.]/g, ""));
+  if (Number.isFinite(chance) && chance > 0 && chance <= 1) {
+    chance = chance * 100;
+  }
   const feasible =
     /layak/i.test(r.feasibility || "") && !/tidak/i.test(r.feasibility || "");
   el("resFeasibilityBadge").className =
@@ -1440,277 +1449,134 @@ async function _fetchLivePriceRaw(sel, p, fullName) {
   if (!ENABLE_LIVE_PRICE_SEARCH || Date.now() < liveBlockedUntil) return null;
   if (key in livePriceCache) return livePriceCache[key];
   livePriceCache[key] = null;
-  const prompt = `Cari harga sparepart TERKINI untuk perangkat dan komponen berikut dengan Google Search. Lakukan pencarian bertingkat dan jangan menyimpulkan stok hanya dari artikel umum:
-- Perangkat lengkap: ${fullName || sel.type} (${sel.type})
-- Sparepart: ${p.component}
-1. PRIORITAS INDONESIA: cari listing yang benar-benar menawarkan sparepart kompatibel di Tokopedia, Shopee, Blibli, toko sparepart, atau pusat servis resmi Indonesia. Gunakan harga IDR. Jika ada listing lokal yang layak, availability="indonesia"; jangan mencari harga impor untuk menggantikannya.
-2. HANYA jika pencarian Indonesia menunjukkan tidak tersedia/langka/tidak ditemukan, cari AliExpress, eBay, Amazon, iFixit, atau distributor resmi global. Sajikan harga sparepart dalam Dollar AS (USD), lalu cari kurs terkini USD ke IDR dari sumber kurs yang jelas; set availability="international" dan currencyCode="USD".
-3. Jika kerusakan berupa perbaikan IC / jalur board / mati total / sinyal hilang (bukan ganti komponen utuh) atau tidak ditemukan listing sparepart yang sesuai, set availability="unavailable" dan semua angka harga null. Jangan mengambil harga mesin/motherboard utuh atau harga HP/laptop bekas.
-Cantumkan biaya jasa pemasangan Indonesia hanya jika ada sumber; jika tidak, null. Hanya gunakan harga dan kurs yang didukung hasil pencarian web.
-Balas HANYA JSON valid:
-{"availability":"indonesia|international|unavailable","partLow":angka|null,"partHigh":angka|null,"partLowForeign":angka|null,"partHighForeign":angka|null,"currencyCode":"USD"|null,"partLowIdr":angka|null,"partHighIdr":angka|null,"exchangeRate":angka|null,"serviceLow":angka|null,"serviceHigh":angka|null,"note":"catatan singkat"}`;
+
+  const cfg =
+    typeof rcGetDiagnoseEndpoint === "function"
+      ? rcGetDiagnoseEndpoint()
+      : null;
+  if (!cfg) return null;
+
   try {
-    let res = null;
-    const attempts = [
-      { model: AI_FALLBACK_MODELS[0], useSearch: true },
-      { model: AI_FALLBACK_MODELS[0], useSearch: false },
-    ];
-    for (const attempt of attempts) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 15000);
-      try {
-        const payload = { contents: [{ parts: [{ text: prompt }] }] };
-        if (attempt.useSearch) payload.tools = [{ google_search: {} }];
-        res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${attempt.model}:generateContent`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": GEMINI_API_KEY,
-            },
-            signal: ctrl.signal,
-            body: JSON.stringify(payload),
-          },
-        );
-        clearTimeout(timer);
-        if (res.ok) break;
-      } catch (_) {
-        clearTimeout(timer);
-      }
-    }
-
-    if (!res || !res.ok) return null;
-
-    const data = await res.json();
-    if (!res.ok) {
-      console.warn(
-        "Pencarian harga live tidak tersedia:",
-        data.error?.message || res.statusText,
-      );
-      return null;
-    }
-    const cand = data.candidates?.[0];
-    const text = (cand?.content?.parts || []).map((x) => x.text || "").join("");
-    const m = text.match(/\{[\s\S]*\}/);
-    if (!m) return null;
-    const j = JSON.parse(m[0]);
-    const sources = [
-      ...new Map(
-        (cand?.groundingMetadata?.groundingChunks || [])
-          .filter((c) => /^https:\/\//i.test(c.web?.uri || ""))
-          .map((c) => [
-            c.web.uri,
-            { title: c.web.title || c.web.uri, url: c.web.uri },
-          ]),
-      ).values(),
-    ].slice(0, 6);
-    const nIdr = (v) =>
-      v !== null &&
-      v !== "" &&
-      Number.isFinite(Number(v)) &&
-      Number(v) >= 10000 &&
-      Number(v) <= 100000000
-        ? Number(v)
-        : null;
-    if (!sources.length) return null;
-    if (j.availability === "unavailable") {
-      return (livePriceCache[key] = {
-        availability: "unavailable",
-        sources,
-        note: String(j.note || "").slice(0, 120),
-      });
-    }
-    if (j.availability !== "indonesia" && j.availability !== "international")
-      return null;
-    let partLow = nIdr(j.partLow),
-      partHigh = nIdr(j.partHigh);
-    let partLowForeign = null,
-      partHighForeign = null,
-      partLowIdr = null,
-      partHighIdr = null,
-      exchangeRate = null,
-      currencyCode = null;
-    if (j.availability === "international") {
-      currencyCode = /^[A-Z]{3}$/.test(String(j.currencyCode || ""))
-        ? String(j.currencyCode)
-        : null;
-      partLowForeign =
-        Number.isFinite(Number(j.partLowForeign)) &&
-        Number(j.partLowForeign) > 0 &&
-        Number(j.partLowForeign) <= 100000
-          ? Number(j.partLowForeign)
-          : null;
-      partHighForeign =
-        Number.isFinite(Number(j.partHighForeign)) &&
-        Number(j.partHighForeign) > 0 &&
-        Number(j.partHighForeign) <= 100000
-          ? Number(j.partHighForeign)
-          : null;
-      partLowIdr =
-        Number.isFinite(Number(j.partLowIdr)) &&
-        Number(j.partLowIdr) >= 10000 &&
-        Number(j.partLowIdr) <= 1000000000
-          ? Number(j.partLowIdr)
-          : null;
-      partHighIdr =
-        Number.isFinite(Number(j.partHighIdr)) &&
-        Number(j.partHighIdr) >= 10000 &&
-        Number(j.partHighIdr) <= 1000000000
-          ? Number(j.partHighIdr)
-          : null;
-      exchangeRate =
-        Number.isFinite(Number(j.exchangeRate)) && Number(j.exchangeRate) > 0
-          ? Number(j.exchangeRate)
-          : null;
-      if (
-        !currencyCode ||
-        ![
-          "USD",
-          "EUR",
-          "GBP",
-          "CNY",
-          "JPY",
-          "AUD",
-          "CAD",
-          "HKD",
-          "SGD",
-          "INR",
-          "KRW",
-          "CHF",
-          "TWD",
-          "THB",
-        ].includes(currencyCode) ||
-        partLowForeign === null ||
-        partHighForeign === null ||
-        partLowForeign > partHighForeign ||
-        partLowIdr === null ||
-        partHighIdr === null ||
-        partLowIdr > partHighIdr ||
-        exchangeRate === null ||
-        Math.abs(partLowIdr - partLowForeign * exchangeRate) /
-          (partLowForeign * exchangeRate) >
-          0.03 ||
-        Math.abs(partHighIdr - partHighForeign * exchangeRate) /
-          (partHighForeign * exchangeRate) >
-          0.03
-      )
-        return null;
-      partLow = partLowIdr;
-      partHigh = partHighIdr;
-    } else if (partLow === null || partHigh === null || partLow > partHigh) {
-      return null;
-    }
-    let serviceLow = nIdr(j.serviceLow),
-      serviceHigh = nIdr(j.serviceHigh),
-      feeRef = false;
-    if (
-      serviceLow === null ||
-      serviceHigh === null ||
-      serviceLow > serviceHigh
-    ) {
-      const gen = getGenericRange(sel, p.damage);
-      const ref = SERVICE_FEE_REF.find(
-        (f) => f.type === sel.type && f.damage === p.damage,
-      );
-      serviceLow = Number.isFinite(gen?.feeLow)
-        ? gen.feeLow
-        : ref
-          ? ref.low
-          : null;
-      serviceHigh = Number.isFinite(gen?.feeHigh)
-        ? gen.feeHigh
-        : ref
-          ? ref.high
-          : null;
-      feeRef = serviceLow !== null;
-    }
-    const hasFee = serviceLow !== null;
-    return (livePriceCache[key] = {
-      availability: j.availability,
-      partLow,
-      partHigh,
-      partLowForeign,
-      partHighForeign,
-      currencyCode,
-      partLowIdr,
-      partHighIdr,
-      exchangeRate,
-      serviceLow,
-      serviceHigh,
-      feeRef,
-      sources,
-      note: String(j.note || "").slice(0, 120),
-      totalLow: hasFee ? partLow + serviceLow : null,
-      totalHigh: hasFee ? partHigh + serviceHigh : null,
+    const res = await fetch(cfg.endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${cfg.anonKey}`,
+        apikey: cfg.anonKey,
+      },
+      body: JSON.stringify({
+        mode: "price_search",
+        sel,
+        component: p.component,
+        fullName,
+        damage: p.damage,
+      }),
     });
-  } catch (e) {
-    console.warn("Pencarian harga live gagal:", e);
-    const intlFallback = getIntlUsdFallback(sel, p, fullName);
-    if (intlFallback) {
-      livePriceCache[key] = intlFallback;
-      return intlFallback;
-    }
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || !data.availability) return null;
+    livePriceCache[key] = data;
+    try {
+      localStorage.setItem("rc_price_" + key, JSON.stringify(data));
+    } catch (_) {}
+    return data;
+  } catch (_) {
     return null;
   }
+}
+
+function rcGetDiagnoseEndpoint() {
+  const sb = window.RCBackend?.sb;
+  const url =
+    window.RC_SUPABASE_URL ||
+    sb?.supabaseUrl ||
+    sb?.rest?.url?.replace(/\/rest\/v1\/?$/, "") ||
+    "";
+  const anonKey =
+    window.RC_SUPABASE_ANON_KEY || sb?.supabaseKey || sb?.headers?.apikey || "";
+  return url && anonKey
+    ? {
+        endpoint: `${url.replace(/\/+$/, "")}/functions/v1/diagnose-repair`,
+        anonKey,
+      }
+    : null;
 }
 
 function buildLocalFallbackDiagnosis(sel, fullName, issue) {
   const q = (issue || "").toLowerCase();
   const pickKey = (k) => (DAMAGE_TYPES && DAMAGE_TYPES[k] ? k : "other");
+  const baseLabel = fullName || sel.type || "Perangkat";
 
   let damage = pickKey("motherboard");
   let component = "IC Power / Jalur Mainboard";
   let repairChance = 75;
-  let description = `Berdasarkan gejala "${issue || "kerusakan perangkat"}" pada ${fullName || sel.type}, diperlukan pengecekan jalur daya dan komponen utama oleh teknisi.`;
+  let feasibilityReason =
+    "Mode cadangan lokal aktif (server AI belum merespons). Perlu cek arus & fisik oleh teknisi.";
+  let description =
+    `Gejala "${issue || "kerusakan perangkat"}" pada ${baseLabel} mengarah pada gangguan jalur daya atau komponen utama. ` +
+    `Risiko lanjutan: korslet berulang jika terus dinyalakan. Saran awal: backup data bila memungkinkan dan cek ke mitra servis.`;
 
   if (
-    /mati total|matot|tidak nyala|gak nyala|ga nyala|konslet|short|ic |icu|sinyal hilang|no service|tidak ada layanan|baseband/.test(
+    /mati total|matot|tidak nyala|gak nyala|ga nyala|konslet|short|ic |sinyal hilang|no service|baseband/.test(
       q,
     )
   ) {
     damage = pickKey("motherboard");
-    component = /sinyal|no service|tidak ada layanan|baseband/.test(q)
+    component = /sinyal|no service|baseband/.test(q)
       ? "IC Baseband / Jalur Sinyal Board"
       : "IC Power / Jalur Mainboard";
     repairChance = 72;
-    description = `Gejala pada ${fullName || sel.type} mengarah pada gangguan sirkuit daya atau IC pada mainboard. Perlu pengukuran arus dan pengecekan board oleh teknisi spesialis.`;
+    description =
+      `Gangguan sirkuit daya atau RF/baseband pada ${baseLabel}. ` +
+      `Risiko lanjutan: panas berlebih atau kerusakan lapisan PCB. Saran awal: lepas charger dan hindari paksa restart berulang.`;
   } else if (
     /layar|lcd|oled|amoled|bergaris|pecah|retak|blank|hitam|kedip|flicker/.test(
       q,
     )
   ) {
     damage = pickKey("lcd");
-    component = `Panel Layar / LCD Assembly ${fullName || sel.type}`;
+    component = "Panel Layar / LCD Assembly";
     repairChance = 92;
-    description = `Kerusakan tampilan visual pada ${fullName || sel.type} umumnya memerlukan penggantian modul layar (LCD/OLED) baru agar tampilan kembali normal.`;
+    description =
+      `Kerusakan tampilan visual pada ${baseLabel} umumnya butuh penggantian modul layar. ` +
+      `Risiko lanjutan: touch ghost atau tinta menyebar. Saran awal: hindari tekanan di tas/saku dan cek apakah getar/notifikasi masih aktif.`;
   } else if (/baterai|batre|battery|drop|kembung|cepat habis|boros/.test(q)) {
     damage = pickKey("baterai");
-    component = `Baterai Pengganti ${fullName || sel.type}`;
+    component = "Baterai Pengganti";
     repairChance = 96;
-    description = `Penurunan daya simpan atau baterai fisik yang mengembung pada ${fullName || sel.type} dapat diatasi dengan penggantian baterai baru.`;
+    description =
+      `Penurunan kapasitas atau sel mengembung pada ${baseLabel}. ` +
+      `Risiko lanjutan: frame/backdoor terdorong terbuka. Saran awal: hentikan pengisian daya bila bodi terasa menggembung.`;
   } else if (/cas|charge|charging|ngecas|port|konektor|tidak mengisi/.test(q)) {
     damage = pickKey("charging_port");
     component = "Konektor / Fleksibel Charging Port";
     repairChance = 90;
-    description = `Gangguan pengisian daya pada ${fullName || sel.type} biasanya disebabkan oleh pin konektor aus atau fleksibel port pengisian yang perlu diganti.`;
+    description =
+      `Pengisian daya tidak stabil pada ${baseLabel}. ` +
+      `Risiko lanjutan: pin aus atau soket papan hangus. Saran awal: bersihkan debu port perlahan dan uji kabel/adaptor lain.`;
   } else if (/keyboard|tombol|ketik|huruf/.test(q) && sel.type === "Laptop") {
     damage = pickKey("keyboard");
-    component = `Modul Keyboard ${fullName || "Laptop"}`;
+    component = "Modul Keyboard Internal";
     repairChance = 94;
-    description = `Tombol yang tidak merespons atau mengetik sendiri pada ${fullName || "laptop"} umumnya memerlukan penggantian unit keyboard internal.`;
+    description =
+      `Tombol tidak merespons atau input berulang pada ${baseLabel}. ` +
+      `Risiko lanjutan: mengganggu proses boot/BIOS. Saran awal: uji dengan keyboard eksternal untuk membedakan masalah hardware vs OS.`;
   } else if (/air|basah|kehujanan|tumpah|kena cairan/.test(q)) {
     damage = pickKey("water_damage");
     component = "Pembersihan Korosi Board & Komponen Terdampak";
     repairChance = 70;
-    description = `Paparan cairan pada ${fullName || sel.type} berisiko menimbulkan korosi pada jalur papan sirkuit sehingga perlu pembersihan ultrasonik dan pengecekan komponen segera.`;
+    description =
+      `Paparan cairan pada ${baseLabel} berisiko memicu korosi jalur. ` +
+      `Risiko lanjutan: short mendadak setelah kering. Saran awal: matikan perangkat, jangan dicas, dan bawa ke teknisi untuk pembersihan.`;
   } else if (
     /lemot|hang|bootloop|virus|install|windows|os|software|aplikasi/.test(q)
   ) {
     damage = pickKey("software");
     component = "Perbaikan Sistem Operasi / Instalasi Ulang";
     repairChance = 98;
-    description = `Kendala sistem pada ${fullName || sel.type} dapat ditangani melalui perbaikan sistem operasi, pembersihan malware, atau instalasi ulang tanpa penggantian sparepart.`;
+    description =
+      `Kendala sistem pada ${baseLabel} umumnya dapat diselesaikan lewat perbaikan OS/firmware tanpa ganti sparepart. ` +
+      `Saran awal: cadangkan file penting sebelum reset atau instal ulang.`;
   }
 
   return {
@@ -1719,71 +1585,75 @@ function buildLocalFallbackDiagnosis(sel, fullName, issue) {
         damage,
         component,
         confidence: 82,
-        reason: "Analisis pola gejala utama perangkat",
+        reason:
+          "Fallback lokal (API key frontend kosong / Edge Function belum aktif)",
       },
     ],
     repairChance,
     feasibility: "LAYAK DIPERBAIKI",
-    feasibilityReason:
-      "Kerusakan umum ditangani mitra servis dengan estimasi biaya terukur.",
+    feasibilityReason,
     description,
   };
 }
 
 async function requestDiagnosisResilient(parts, sel, fullName, issue) {
   const cacheKey = `rc_diag_${[sel.type, fullName, issue].join("|").toLowerCase()}`;
+  const cfg = rcGetDiagnoseEndpoint();
 
-  for (const model of AI_FALLBACK_MODELS) {
+  if (cfg) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 15000);
+    const timer = setTimeout(() => ctrl.abort(), 20000);
     try {
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": GEMINI_API_KEY,
-          },
-          signal: ctrl.signal,
-          body: JSON.stringify({ contents: [{ parts }] }),
+      const response = await fetch(cfg.endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${cfg.anonKey}`,
+          apikey: cfg.anonKey,
         },
-      );
+        signal: ctrl.signal,
+        body: JSON.stringify({ parts, sel, fullName, issue }),
+      });
       clearTimeout(timer);
 
-      if (!response.ok) {
-        // Jika 503 (high demand) atau 429 (limit), lanjut otomatis ke model berikutnya
-        continue;
+      if (response.ok) {
+        const parsed = await response.json();
+        if (
+          Array.isArray(parsed?.possibilities) &&
+          parsed.possibilities.length > 0
+        ) {
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify(parsed));
+          } catch (_) {}
+          return parsed;
+        }
+        console.warn("[RC AI] Edge Function mengembalikan payload kosong.");
+      } else {
+        const errText = await response.text().catch(() => "");
+        console.warn(
+          `[RC AI] Edge Function gagal (${response.status}):`,
+          errText.slice(0, 200),
+        );
       }
-
-      const data = await response.json();
-      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      const cleaned = rawText.replace(/```json|```/gi, "").trim();
-      const parsed = JSON.parse(cleaned);
-
-      if (
-        parsed &&
-        Array.isArray(parsed.possibilities) &&
-        parsed.possibilities.length > 0
-      ) {
-        try {
-          localStorage.setItem(cacheKey, JSON.stringify(parsed));
-        } catch (_) {}
-        return parsed;
-      }
-    } catch (_) {
+    } catch (err) {
       clearTimeout(timer);
-      // Timeout / network error -> lanjut ke model cadangan berikutnya
+      console.warn("[RC AI] Edge Function error/timeout:", err?.message || err);
     }
+  } else {
+    console.warn(
+      "[RC AI] Konfigurasi Supabase belum tersedia untuk diagnose-repair.",
+    );
   }
 
-  // Lapis 2: Ambil dari cadangan lokal jika query ini pernah sukses sebelumnya
   try {
     const saved = localStorage.getItem(cacheKey);
-    if (saved) return JSON.parse(saved);
+    if (saved) {
+      console.warn("[RC AI] Memakai cache diagnosa lokal.");
+      return JSON.parse(saved);
+    }
   } catch (_) {}
 
-  // Lapis 3: Analisis aturan lokal + harga acuan mitra (100% tanpa pop-up error)
+  console.warn("[RC AI] Masuk ke buildLocalFallbackDiagnosis().");
   return buildLocalFallbackDiagnosis(sel, fullName, issue);
 }
 
@@ -2413,7 +2283,7 @@ if (
   window.RCBackend.getVerifiedMerchants()
     .then((rows) => {
       window.__supabaseVerifiedMerchants = rows || [];
-      if (typeof refreshShops === "function") renderFallbackShops();
+      if (typeof refreshShops === "function") refreshShops();
     })
     .catch((err) => console.error("Gagal sinkron mitra Supabase:", err));
 }
@@ -2424,24 +2294,28 @@ function renderShops(elements, lat, lng) {
   if (!validShopCoords(lat, lng)) return renderFallbackShops();
   const cat = deviceCategory();
 
-  const verifiedList = VERIFIED_PARTNER_SHOPS.map((shop) => {
-    const rawLat = shop.lat ?? shop.sLat;
-    const rawLng = shop.lng ?? shop.sLng;
-    const sLat = rawLat === null || rawLat === "" ? NaN : Number(rawLat);
-    const sLng = rawLng === null || rawLng === "" ? NaN : Number(rawLng);
-    return {
-      ...shop,
-      sLat,
-      sLng,
-      km: validShopCoords(sLat, sLng) ? distKm(lat, lng, sLat, sLng) : Infinity,
-    };
-  }).filter(
-    (shop) =>
-      hasRepairShopSignal(shop) &&
-      shop.can?.[cat] &&
-      Number.isFinite(shop.km) &&
-      shop.km <= 8,
-  );
+  const verifiedList = getAllVerifiedPartners()
+    .map((shop) => {
+      const rawLat = shop.lat ?? shop.sLat;
+      const rawLng = shop.lng ?? shop.sLng;
+      const sLat = rawLat === null || rawLat === "" ? NaN : Number(rawLat);
+      const sLng = rawLng === null || rawLng === "" ? NaN : Number(rawLng);
+      return {
+        ...shop,
+        sLat,
+        sLng,
+        km: validShopCoords(sLat, sLng)
+          ? distKm(lat, lng, sLat, sLng)
+          : Infinity,
+      };
+    })
+    .filter(
+      (shop) =>
+        hasRepairShopSignal(shop) &&
+        shop.can?.[cat] &&
+        Number.isFinite(shop.km) &&
+        shop.km <= 8,
+    );
 
   const publicList = elements
     .map((el) => {
@@ -2698,40 +2572,38 @@ window.addEventListener("DOMContentLoaded", () => {
           <span class="text-xs font-semibold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">Nota & Sertifikat Garansi</span>
           <span class="text-xs font-bold bg-emerald-400 text-slate-900 px-2.5 py-1 rounded-full">✓ TERVERIFIKASI</span>
         </div>
-        <h2 class="text-xl font-bold mt-3">${verifyCode}</h2>
+        <h2 class="text-xl font-bold mt-3">${escapeHtml(verifyCode)}</h2>
         <p class="text-blue-100 text-xs mt-0.5">RepairConnect Digital Warranty Passport</p>
       </div>
 
       <div class="p-5 space-y-3 text-sm">
         <div class="flex justify-between py-2 border-b border-slate-100">
           <span class="text-slate-500">Mitra Bengkel</span>
-          <span class="font-semibold text-slate-800">${shop}</span>
+          <span class="font-semibold text-slate-800">${escapeHtml(shop)}</span>
         </div>
         <div class="flex justify-between py-2 border-b border-slate-100">
           <span class="text-slate-500">Perangkat</span>
-          <span class="font-semibold text-slate-800">${device}</span>
+          <span class="font-semibold text-slate-800">${escapeHtml(device)}</span>
         </div>
         <div class="flex justify-between py-2 border-b border-slate-100">
           <span class="text-slate-500">Tindakan Servis</span>
-          <span class="font-semibold text-slate-800">${service}</span>
+          <span class="font-semibold text-slate-800">${escapeHtml(service)}</span>
         </div>
         <div class="flex justify-between py-2 border-b border-slate-100">
           <span class="text-slate-500">Masa Berlaku</span>
-          <span class="font-semibold text-emerald-600">${warranty} (Aktif)</span>
+          <span class="font-semibold text-emerald-600">${escapeHtml(warranty)} (Aktif)</span>
         </div>
 
         <div class="pt-2">
           <p class="text-xs font-semibold text-slate-500 mb-2">Lampiran Bukti Nota / Kondisi Perangkat:</p>
-          ${
-            receiptImg
-              ? `<img src="${receiptImg}" alt="Bukti Nota" 
-    onclick="const m=document.createElement('div');m.className='fixed inset-0 z-[9999] bg-black/90 flex flex-col items-center justify-center p-4';m.innerHTML='<img src=\''+this.src+'\' class=\'max-w-full max-h-[85vh] rounded-xl object-contain shadow-2xl\'><button class=\'mt-4 px-6 py-2 bg-white text-slate-900 font-bold rounded-full text-sm\'>Tutup Foto</button>';m.onclick=()=>m.remove();document.body.appendChild(m);"
-    class="max-h-56 mx-auto rounded-lg object-contain cursor-pointer active:scale-95 transition" />
+         ${
+           receiptImg
+             ? `<img src="${receiptImg}" alt="Bukti Nota" class="max-h-56 mx-auto rounded-lg object-contain cursor-pointer active:scale-95 transition" />
   <p class="text-[11px] text-slate-400 text-center mt-1">Ketuk gambar untuk membuka ukuran penuh</p>`
-              : `<div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-xs text-slate-500">
-                   Lampiran foto tersimpan di perangkat pemilik nota. Pastikan kode <b>${verifyCode}</b> sesuai dengan fisik nota/perangkat.
+             : `<div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-xs text-slate-500">
+                   Lampiran foto tersimpan di perangkat pemilik nota. Pastikan kode <b>${escapeHtml(verifyCode)}</b> sesuai dengan fisik nota/perangkat.
                  </div>`
-          }
+         }
         </div>
 
         <button onclick="this.closest('.fixed').remove(); window.history.replaceState({}, '', '/');"
